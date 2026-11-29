@@ -38,18 +38,22 @@ function CommunitiesView() {
 
   return (
     <>
-      <section className="pt-4">
-        {memberCommunities.length > 0 && (
-          <div className="mb-3">
+      <section aria-labelledby="your-feed" className="pt-5">
+        <div className="mb-1 flex items-center justify-between gap-3">
+          <h2 id="your-feed" className="text-[13px] font-medium text-muted-foreground">
+            Your communities
+          </h2>
+          {memberCommunities.length > 0 && (
             <CommunityFeedFilter memberCommunities={memberCommunities} />
-          </div>
-        )}
+          )}
+        </div>
 
         {memberCommunities.length === 0 ? (
           <EmptyState
-            icon={<CommunitiesIcon size={24} />}
-            title="Join the conversation"
-            description="Join a community below to see its posts here, or create your own."
+            icon={<CommunitiesIcon />}
+            title="You haven't joined any yet"
+            description="Join a community below and its posts show up here."
+            className="py-12"
           />
         ) : (
           <InfiniteFeed
@@ -57,31 +61,32 @@ function CommunitiesView() {
             currentUserId={viewer.id}
             empty={
               <EmptyState
-                icon={<CommunitiesIcon size={24} />}
+                icon={<CommunitiesIcon />}
                 title="No posts yet"
                 description={
                   filterId
-                    ? "Nothing posted in this community recently."
-                    : "No posts in your communities yet."
+                    ? "Nothing has been posted in this community yet."
+                    : "Nothing has been posted in your communities yet."
                 }
+                className="py-12"
               />
             }
           />
         )}
       </section>
 
-      <section className="mt-8">
-        <h2 className="mb-3 px-1 text-sm font-semibold text-muted-foreground">
+      <section aria-labelledby="discover" className="mt-6 border-t border-border pt-6">
+        <h2 id="discover" className="mb-2 text-[13px] font-medium text-muted-foreground">
           Discover
         </h2>
         {communities.length === 0 ? (
           <EmptyState
-            icon={<CommunitiesIcon size={24} />}
+            icon={<CommunitiesIcon />}
             title="No communities yet"
-            description="Be the first — create a community to get things started."
+            description="Start the first one. It takes a few seconds."
           />
         ) : (
-          <div className="grid gap-2.5">
+          <div className="divide-y divide-border">
             {communities.map((community) => (
               <CommunityCard key={community.id} community={community} />
             ))}

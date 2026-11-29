@@ -10,10 +10,10 @@ export const SITE_URL = "https://www.mazi.social";
 
 export const SITE_NAME = "Mazi";
 
-export const SITE_TITLE = "Mazi — Privacy-first social network";
+export const SITE_TITLE = "Mazi — Closer to the people who matter";
 
 export const SITE_DESCRIPTION =
-  "Mazi is a minimalist, privacy-first social network. Chronological feeds, small communities, no algorithm, no ads, no tracking.";
+  "Catch up with your friends and family in five minutes, then get back to your life. A private social network with no ads, your data never shared or sold, and small communities.";
 
 /** Pages anyone can read without an account — the only ones worth indexing. */
 export const LEGAL_PATHS = [

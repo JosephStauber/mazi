@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useConvex } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Spinner } from "@/components/ui/spinner";
+import { CheckIcon, CloseIcon } from "@/components/ui/icon";
+import { AuthLink, FormError } from "@/components/auth/auth-shell";
 import { legal } from "@/lib/legal/config";
 
 type Status = "idle" | "invalid" | "checking" | "available" | "taken" | "error";
@@ -99,11 +102,13 @@ export function ReservePanel({
       <div>
         <Input
           id="reserve-username"
-          label="Your username"
+          label="Username"
           placeholder="your_username"
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
+          leading={<span className="text-[15px]">@</span>}
+          trailing={<StatusIcon status={status} />}
           value={username}
           onChange={(e) => onChange({ username: e.target.value })}
         />
@@ -125,7 +130,6 @@ export function ReservePanel({
         id="reserve-password"
         type="password"
         label="Password"
-        placeholder="••••••••"
         autoComplete="new-password"
         minLength={8}
         hint="8+ characters, with an uppercase letter and a number."
@@ -133,31 +137,16 @@ export function ReservePanel({
         onChange={(e) => onChange({ password: e.target.value })}
       />
 
-      <label className="flex cursor-pointer items-start gap-3 text-sm text-muted-foreground">
-        <input
-          type="checkbox"
-          checked={agreed}
-          onChange={(e) => onChange({ agreed: e.target.checked })}
-          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent)]"
-        />
-        <span className="leading-relaxed">
-          I&rsquo;m at least {legal.minimumAge} years old and I agree to the{" "}
-          <Link href="/legal/terms" className="font-medium text-accent hover:opacity-70">
-            Terms
-          </Link>{" "}
-          and{" "}
-          <Link href="/legal/privacy" className="font-medium text-accent hover:opacity-70">
-            Privacy Policy
-          </Link>
-          .
-        </span>
-      </label>
+      <Checkbox checked={agreed} onCheckedChange={(v) => onChange({ agreed: v })}>
+        I&rsquo;m at least {legal.minimumAge} years old and agree to the{" "}
+        <AuthLink href="/legal/terms">Terms</AuthLink> and{" "}
+        <AuthLink href="/legal/privacy">Privacy Policy</AuthLink>.
+      </Checkbox>
 
-      {error && <p className="text-sm text-danger">{error}</p>}
+      <FormError>{error}</FormError>
 
       <Button
         type="submit"
-        variant="accent"
         fullWidth
         size="lg"
         loading={loading}
@@ -183,7 +172,7 @@ function UsernameStatus({
       cls: "text-muted-foreground",
     },
     checking: { text: "Checking availability…", cls: "text-muted-foreground" },
-    available: { text: `@${username} is yours to claim.`, cls: "text-foreground" },
+    available: { text: `@${username} is available.`, cls: "text-foreground font-medium" },
     taken: { text: "That username is already reserved.", cls: "text-danger" },
     error: {
       text: "Couldn't check availability — try again.",
@@ -191,5 +180,26 @@ function UsernameStatus({
     },
   };
   const { text, cls } = map[status];
-  return <p className={`mt-1.5 text-sm font-medium ${cls}`}>{text}</p>;
+  return (
+    <p aria-live="polite" className={`mt-1.5 text-[13px] ${cls}`}>
+      {text}
+    </p>
+  );
+}
+
+function StatusIcon({ status }: { status: Status }) {
+  if (status === "checking") return <Spinner size={15} className="mr-1.5 text-subtle" />;
+  if (status === "available")
+    return (
+      <span className="mr-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-background">
+        <CheckIcon size={12} strokeWidth={3} />
+      </span>
+    );
+  if (status === "taken")
+    return (
+      <span className="mr-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-danger-foreground">
+        <CloseIcon size={12} strokeWidth={3} />
+      </span>
+    );
+  return null;
 }

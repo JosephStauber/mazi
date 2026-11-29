@@ -10,8 +10,8 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const sizes = {
   sm: "h-8 w-8",
-  md: "h-10 w-10",
-  lg: "h-11 w-11",
+  md: "h-9 w-9",
+  lg: "h-10 w-10",
 };
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
@@ -22,9 +22,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         type="button"
         aria-label={label}
         className={cn(
-          "inline-flex items-center justify-center rounded-full text-foreground transition-all duration-150 ease-spring touch-manipulation",
-          "hover:bg-muted active:scale-90",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "inline-flex shrink-0 items-center justify-center rounded-full text-muted-foreground touch-manipulation",
+          "transition-colors duration-150 hover:bg-muted hover:text-foreground",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          "data-[state=open]:bg-muted data-[state=open]:text-foreground",
           active && "text-foreground",
           sizes[size],
           className

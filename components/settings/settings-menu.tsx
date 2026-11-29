@@ -3,43 +3,41 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useConvex, useQuery } from "convex/react";
+import { ChevronRight, Download } from "lucide-react";
 import { api } from "@/convex/_generated/api";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Modal } from "@/components/ui/modal";
+import { Modal, ModalActions } from "@/components/ui/modal";
+import { Panel, PanelRow } from "@/components/ui/card";
+import { ThemeSwitcher } from "@/components/ui/theme";
 import { useToast } from "@/components/ui/toast";
+import { LogOutIcon } from "@/components/ui/icon";
+import { FormError } from "@/components/auth/auth-shell";
+import { useViewer } from "@/components/providers/viewer";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
 import { errorMessage } from "@/lib/utils/errors";
-import { PreferenceToggle } from "@/components/settings/preference-toggle";
 import { PasskeySettings } from "@/components/settings/passkey-settings";
 
-function Section({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-}) {
+function LinkRow({ href, label, description }: { href: string; label: string; description?: string }) {
   return (
-    <section className="rounded-lg border border-border bg-background px-4 py-4">
-      <div className="mb-3">
-        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-        {description ? (
-          <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-            {description}
-          </p>
-        ) : null}
+    <Link
+      href={href}
+      className="flex items-center gap-3 border-b border-border px-4 py-3.5 transition-colors last:border-b-0 hover:bg-muted/50"
+    >
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-foreground">{label}</p>
+        {description && <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>}
       </div>
-      <div className="divide-y divide-border">{children}</div>
-    </section>
+      <ChevronRight size={16} className="shrink-0 text-subtle" aria-hidden />
+    </Link>
   );
 }
 
 export function SettingsMenu() {
   const { toast } = useToast();
   const convex = useConvex();
+  const viewer = useViewer();
   const email = useQuery(api.auth.myEmail);
   const [pwLoading, setPwLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -105,234 +103,122 @@ export function SettingsMenu() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Account, privacy, and app preferences. Profile photo, username, and
-          bio are under{" "}
-          <Link href="/settings/profile" className="font-medium text-foreground underline-offset-2 hover:underline">
-            Edit profile
-          </Link>
-          .
-        </p>
-      </div>
+    <div className="space-y-8 pt-6">
+      <Panel>
+        <Link
+          href="/settings/profile"
+          className="flex items-center gap-3.5 px-4 py-4 transition-colors hover:bg-muted/50"
+        >
+          <Avatar src={viewer.avatar_url} alt={viewer.username} size="md" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-semibold text-foreground">{viewer.username}</p>
+            <p className="text-[13px] text-muted-foreground">Edit photo, username, and bio</p>
+          </div>
+          <ChevronRight size={16} className="shrink-0 text-subtle" aria-hidden />
+        </Link>
+      </Panel>
 
-      <Section
-        title="Profile & appearance"
-        description="Update how you appear to others on Mazi."
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <p className="text-sm text-muted-foreground">
-            Avatar, username, and bio
-          </p>
-          <Link
-            href="/settings/profile"
-            className="inline-flex h-8 items-center justify-center rounded-md border border-border bg-transparent px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            Edit profile
-          </Link>
-        </div>
-      </Section>
+      <Panel title="Appearance">
+        <PanelRow label="Theme" description="System follows your device setting.">
+          <ThemeSwitcher />
+        </PanelRow>
+      </Panel>
 
-      <Section
-        title="Account"
-        description="Your sign-in email, password, and passkeys."
-      >
-        <div className="space-y-2 py-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Email
-          </p>
-          <p className="text-sm text-foreground break-all">
-            {email ?? "—"}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            To change your email, contact support.
-          </p>
-        </div>
-        <div className="space-y-2 py-3">
-          <p className="text-sm font-medium text-foreground">Password</p>
-          <p className="text-xs text-muted-foreground">
-            We’ll email you a secure link to choose a new password.
-          </p>
+      <Panel title="Account">
+        <PanelRow
+          label="Email"
+          description={
+            <>
+              <span className="break-all text-foreground">{email ?? "—"}</span>
+              <span className="block">To change it, contact support.</span>
+            </>
+          }
+        />
+        <PanelRow label="Password" description="We'll email you a secure link to choose a new one.">
           <Button
-            type="button"
             variant="outline"
             size="sm"
             loading={pwLoading}
             disabled={!email}
             onClick={handlePasswordReset}
           >
-            Send password reset email
+            Send reset link
           </Button>
-        </div>
+        </PanelRow>
         <PasskeySettings />
-      </Section>
+      </Panel>
 
-      <Section
-        title="Notifications"
-        description="Preferences are stored on this device. In-app notifications still use your account."
-      >
-        <PreferenceToggle
-          storageKey="mazi_pref_notif_likes"
-          label="Likes"
-          description="Get notified when someone likes your posts."
-          defaultOn
-        />
-        <PreferenceToggle
-          storageKey="mazi_pref_notif_comments"
-          label="Comments"
-          description="Get notified when someone comments on your posts."
-          defaultOn
-        />
-        <PreferenceToggle
-          storageKey="mazi_pref_notif_follows"
-          label="New followers"
-          description="Get notified when someone follows you."
-          defaultOn
-        />
-        <PreferenceToggle
-          storageKey="mazi_pref_notif_invites"
-          label="Community invites"
-          description="Get notified when you’re invited to a community."
-          defaultOn
-        />
-      </Section>
-
-      <Section
-        title="Privacy"
-        description="These options affect this app on this device only until account-level privacy ships."
-      >
-        <PreferenceToggle
-          storageKey="mazi_pref_private_profile"
-          label="Suggest private profile"
-          description="Reminder to keep personal details out of public posts; does not hide your profile from followers."
-          defaultOn={false}
-        />
-        <PreferenceToggle
-          storageKey="mazi_pref_show_online"
-          label="Show activity status"
-          description="When supported, lets friends see when you’re active."
-          defaultOn
-        />
-      </Section>
-
-      <Section
-        title="Security"
-        description="Session and sign-in controls."
-      >
-        <div className="py-3">
-          <p className="text-sm text-muted-foreground mb-3">
-            Sign out on this device. Use password reset if you’re concerned
-            someone else had access.
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={async () => {
-              await authClient.signOut();
-              window.location.href = "/login";
-            }}
-          >
-            Log out
-          </Button>
-        </div>
-      </Section>
-
-      <Section
-        title="Your data"
-        description="Export and deletion requests."
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <div>
-            <p className="text-sm font-medium text-foreground">
-              Download your data
-            </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Get a copy of your profile, posts, comments, and connections as
-              JSON.
-            </p>
-          </div>
+      <Panel title="Your data">
+        <PanelRow
+          label="Download your data"
+          description="Your profile, posts, comments, and connections as a JSON file."
+        >
           <Button
             variant="outline"
             size="sm"
             loading={exporting}
             onClick={handleExport}
+            leftIcon={<Download size={14} aria-hidden />}
           >
-            Request download
+            Download
           </Button>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <div>
-            <p className="text-sm font-medium text-foreground">
-              Delete account
-            </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Permanently remove your account and content. Irreversible.
-            </p>
-          </div>
+        </PanelRow>
+        <PanelRow
+          label="Delete account"
+          description="Permanently remove your account and everything you've posted."
+        >
           <Button
-            variant="danger"
+            variant="outline"
             size="sm"
+            className="text-danger hover:border-danger/40 hover:bg-danger/[0.06]"
             onClick={() => setConfirmDelete(true)}
           >
-            Delete account
+            Delete…
           </Button>
-        </div>
-      </Section>
+        </PanelRow>
+      </Panel>
 
-      <Section
-        title="Legal"
-        description="The policies that govern your use of Mazi."
+      <Panel title="Legal">
+        <LinkRow href="/legal/privacy" label="Privacy Policy" />
+        <LinkRow href="/legal/terms" label="Terms of Service" />
+        <LinkRow href="/legal/guidelines" label="Community Guidelines" />
+        <LinkRow href="/legal/cookies" label="Cookie Notice" />
+      </Panel>
+
+      <Button
+        variant="outline"
+        fullWidth
+        leftIcon={<LogOutIcon size={15} />}
+        onClick={async () => {
+          await authClient.signOut();
+          window.location.href = "/login";
+        }}
       >
-        <Link
-          href="/legal/privacy"
-          className="block py-3 text-sm text-foreground hover:underline"
-        >
-          Privacy Policy
-        </Link>
-        <Link
-          href="/legal/terms"
-          className="block py-3 text-sm text-foreground hover:underline"
-        >
-          Terms of Service
-        </Link>
-        <Link
-          href="/legal/guidelines"
-          className="block py-3 text-sm text-foreground hover:underline"
-        >
-          Community Guidelines
-        </Link>
-        <Link
-          href="/legal/cookies"
-          className="block py-3 text-sm text-foreground hover:underline"
-        >
-          Cookie Notice
-        </Link>
-      </Section>
+        Log out
+      </Button>
 
       <Modal
         open={confirmDelete}
         onClose={() => !deleting && setConfirmDelete(false)}
         title="Delete your account?"
-        description="This permanently removes your profile, posts, comments, likes, follows, and uploaded images. This cannot be undone."
+        description="This permanently removes your profile, posts, comments, likes, follows, and uploaded images. It can't be undone."
+        hideClose
       >
-        <div className="mt-4 space-y-3">
+        <div className="mt-5 space-y-3">
           <Input
             id="delete-password"
             type="password"
             label="Password"
-            placeholder="••••••••"
             autoComplete="current-password"
             hint="Required unless you signed in within the last day."
             value={deletePassword}
             onChange={(e) => setDeletePassword(e.target.value)}
           />
-          {deleteError && <p className="text-sm text-danger">{deleteError}</p>}
+          <FormError>{deleteError}</FormError>
         </div>
-        <div className="mt-5 flex justify-end gap-2">
+        <ModalActions>
           <Button
-            variant="ghost"
+            variant="outline"
             onClick={() => setConfirmDelete(false)}
             disabled={deleting}
           >
@@ -341,7 +227,7 @@ export function SettingsMenu() {
           <Button variant="danger" loading={deleting} onClick={handleDelete}>
             Delete account
           </Button>
-        </div>
+        </ModalActions>
       </Modal>
     </div>
   );

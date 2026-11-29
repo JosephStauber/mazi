@@ -22,9 +22,9 @@ export default function HomePage() {
         currentUserId={viewer.id}
         empty={
           <EmptyState
-            icon={<HomeIcon size={26} />}
-            title="Your feed is quiet"
-            description="Follow people to see their posts here, in order. Mazi never shows you anything you didn't ask for."
+            icon={<HomeIcon />}
+            title="Nothing here yet"
+            description="Follow your friends and family and their posts show up here. Nothing else gets in."
           >
             <div className="flex gap-2">
               <Link href="/search" className={buttonClassName({ size: "sm" })}>

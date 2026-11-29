@@ -3,7 +3,7 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { ReservationDashboard } from "@/components/admin/reservation-dashboard";
-import { Spinner } from "@/components/ui/spinner";
+import { LoadingBlock } from "@/components/ui/spinner";
 import { OwnerOnly } from "@/components/admin/admin-role";
 import { usePaginatedList } from "@/lib/hooks/use-paginated-list";
 
@@ -27,11 +27,7 @@ function Reservations() {
   );
 
   if (stats === undefined || firstLoad) {
-    return (
-      <div className="flex justify-center py-16 text-muted-foreground">
-        <Spinner />
-      </div>
-    );
+    return <LoadingBlock />;
   }
 
   return (

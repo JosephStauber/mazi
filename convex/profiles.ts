@@ -8,6 +8,7 @@ import {
   requireFullAccess,
   requireViewer,
   type Viewer,
+  canSeeMembers,
 } from "./lib/access";
 import { toProfile, toProfileListItem, toProfileRef } from "./lib/dto";
 import { communityRefV, paginated, profileListItemV, profileRefV, profileV } from "./lib/returns";
@@ -101,13 +102,19 @@ export const byUsername = query({
       .query("communityMembers")
       .withIndex("by_user", (q) => q.eq("userId", profile._id))
       .collect();
-    const communities = (
-      await Promise.all(memberships.map((m) => ctx.db.get(m.communityId)))
-    )
-      .filter((c): c is Doc<"communities"> => c !== null)
-      .map((c) => ({ id: c._id, name: c.name, slug: c.slug }));
-
     const isOwn = profile._id === viewer._id;
+    // Invite-only communities only show to the owner and fellow members.
+    const communities = (
+      await Promise.all(
+        memberships.map(async (m) => {
+          const c = await ctx.db.get(m.communityId);
+          if (!c) return null;
+          if (!isOwn && !(await canSeeMembers(ctx, viewer, c))) return null;
+          return { id: c._id, name: c.name, slug: c.slug };
+        })
+      )
+    ).filter((c) => c !== null);
+
     return {
       profile: await toProfile(ctx, profile),
       followers: profile.followerCount,

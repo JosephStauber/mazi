@@ -13,6 +13,9 @@ import { PageHeader } from "@/components/nav/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FeedSkeleton } from "@/components/ui/skeleton";
 import { CommunitiesIcon, LockIcon } from "@/components/ui/icon";
+import { Badge } from "@/components/ui/badge";
+import { CommunityAvatar } from "@/components/community/community-avatar";
+import { Globe } from "lucide-react";
 
 export default function CommunityPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -32,7 +35,7 @@ export default function CommunityPage() {
       <div>
         <PageHeader title="Community" back />
         <EmptyState
-          icon={<CommunitiesIcon size={24} />}
+          icon={<CommunitiesIcon />}
           title="Community not found"
           description="It may have been deleted, or the link is wrong."
         />
@@ -47,11 +50,9 @@ export default function CommunityPage() {
     <div>
       <PageHeader title={community.name} back />
 
-      <div className="px-1 pt-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-[var(--radius-lg)] bg-foreground text-background">
-            <CommunitiesIcon size={30} />
-          </div>
+      <section className="pt-6">
+        <div className="flex items-end justify-between gap-4">
+          <CommunityAvatar name={community.name} size="lg" />
           <JoinLeaveButton
             communityId={community.id}
             isMember={community.is_member}
@@ -60,8 +61,8 @@ export default function CommunityPage() {
           />
         </div>
 
-        <div className="mt-3">
-          <h1 className="text-xl font-bold tracking-tight text-foreground">
+        <div className="mt-4">
+          <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-foreground">
             {community.name}
           </h1>
           <div className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -70,42 +71,46 @@ export default function CommunityPage() {
                 <LockIcon size={13} /> Invite only
               </>
             ) : (
-              "Public"
+              <>
+                <Globe size={13} aria-hidden /> Public
+              </>
             )}
             <span className="text-subtle">·</span>
-            <span>
+            <span className="tabular-nums">
               {community.members_count}{" "}
               {community.members_count === 1 ? "member" : "members"}
             </span>
+            {community.role && community.role !== "member" && (
+              <Badge variant="outline" className="ml-1 capitalize">
+                {community.role}
+              </Badge>
+            )}
           </div>
           {community.description && (
-            <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed text-foreground">
+            <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-foreground">
               {community.description}
             </p>
           )}
         </div>
 
-        {community.role === "creator" && (
-          <div className="mt-4">
-            <CommunityCreatorSettings
-              community={{
-                id: community.id,
-                name: community.name,
-                description: community.description,
-                privacy_type: community.privacy_type,
-              }}
-            />
-          </div>
-        )}
-
-        {canModerate && (
-          <div className="mt-4">
-            <InvitePanel communityId={community.id} />
+        {(community.role === "creator" || canModerate) && (
+          <div className="mt-5 flex flex-wrap gap-2">
+            {canModerate && <InvitePanel communityId={community.id} communityName={community.name} />}
+            {community.role === "creator" && (
+              <CommunityCreatorSettings
+                community={{
+                  id: community.id,
+                  name: community.name,
+                  description: community.description,
+                  privacy_type: community.privacy_type,
+                }}
+              />
+            )}
           </div>
         )}
 
         {community.is_member && (
-          <div className="mt-4">
+          <div className="mt-5">
             <PostComposer
               communities={[]}
               fixedCommunityId={community.id}
@@ -116,7 +121,7 @@ export default function CommunityPage() {
             />
           </div>
         )}
-      </div>
+      </section>
 
       <div className="mt-6">
         <CommunityTabs

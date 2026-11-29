@@ -1,24 +1,28 @@
-import type { Metadata } from "next";
-import { Fraunces, Hanken_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider, themeScript } from "@/components/ui/theme";
 import { ToastProvider } from "@/components/ui/toast";
+import { UIProviders } from "@/components/providers/ui-providers";
 import { CookieNotice } from "@/components/legal/cookie-notice";
 import { ConvexClientProvider } from "@/components/providers/convex-client-provider";
 import { PrivateAnalytics } from "@/components/providers/analytics";
 import { getToken } from "@/lib/auth-server";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
-const displaySerif = Fraunces({
-  variable: "--font-display",
+// Inter with its optical-size axis: text cuts at body sizes, display cuts at
+// headline sizes (font-optical-sizing: auto in globals.css).
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz", "SOFT"],
+  axes: ["opsz"],
 });
 
-const bodySans = Hanken_Grotesk({
-  variable: "--font-body",
+// Fraunces is used for the "mazi." wordmark only.
+const fraunces = Fraunces({
+  variable: "--font-display",
   subsets: ["latin"],
+  weight: ["600"],
 });
 
 // Canonical links are set per public page, not here: a root canonical would be
@@ -42,6 +46,13 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf6ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#14110d" },
+  ],
+};
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -55,15 +66,15 @@ export default async function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body
-        className={`${bodySans.variable} ${displaySerif.variable} font-sans antialiased`}
-      >
+      <body className={`${inter.variable} ${fraunces.variable} font-sans antialiased`}>
         <ConvexClientProvider initialToken={token}>
           <ThemeProvider>
-            <ToastProvider>
-              {children}
-              <CookieNotice />
-            </ToastProvider>
+            <UIProviders>
+              <ToastProvider>
+                {children}
+                <CookieNotice />
+              </ToastProvider>
+            </UIProviders>
           </ThemeProvider>
         </ConvexClientProvider>
         <PrivateAnalytics />

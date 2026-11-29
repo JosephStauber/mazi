@@ -10,6 +10,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { MentionTextarea } from "@/components/ui/mention-textarea";
 import { useToast } from "@/components/ui/toast";
 import { ImageIcon, CloseIcon } from "@/components/ui/icon";
+import { Select } from "@/components/ui/select";
+import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils/cn";
 import { errorMessage } from "@/lib/utils/errors";
 import { uploadImage } from "@/lib/utils/upload";
@@ -45,9 +47,13 @@ export function PostComposer({
   const [value, setValue] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [communityId, setCommunityId] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // A ref, not `loading`: two quick Ctrl/Cmd+Enter presses can both run before
+  // React re-renders with the new state.
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -104,13 +110,16 @@ export function PostComposer({
     }
   }
 
-  async function handleSubmit(formData: FormData) {
+  async function handleSubmit() {
+    // Ctrl/Cmd+Enter bypasses the disabled button, so guard re-entry here.
+    if (submittingRef.current) return;
     // The server requires non-empty text (postContentSchema), so an image-only
     // post would fail after upload — gate on text to match that contract.
     if (!value.trim()) {
       toast("Write something to post", "error");
       return;
     }
+    submittingRef.current = true;
     setLoading(true);
     try {
       const file = imageInputRef.current?.files?.[0];
@@ -118,20 +127,23 @@ export function PostComposer({
         file && file.size > 0
           ? await uploadImage(file, () => generateUploadUrl())
           : undefined;
-      const communityId = (formData.get("community_id") as string) || undefined;
+      const target = fixedCommunityId ?? (communityId || undefined);
       await createPost({
         content: value,
-        communityId: communityId as Id<"communities"> | undefined,
+        communityId: target as Id<"communities"> | undefined,
         imageId,
       });
     } catch (e) {
       toast(errorMessage(e), "error");
+      submittingRef.current = false;
       setLoading(false);
       return;
     }
     formRef.current?.reset();
     setValue("");
+    setCommunityId("");
     removeImage();
+    submittingRef.current = false;
     setLoading(false);
     toast("Posted", "success");
     // Feeds are live queries — no refresh needed.
@@ -139,11 +151,18 @@ export function PostComposer({
   }
 
   const remaining = MAX - value.length;
+  const showCount = remaining <= 200;
 
   return (
     <form
       ref={formRef}
-      action={handleSubmit}
+      // onSubmit rather than `action`: React 19 auto-resets a form after an
+      // action, even a failed one, which would drop the attached file while
+      // the preview stays. We reset only on success, below.
+      onSubmit={(e) => {
+        e.preventDefault();
+        void handleSubmit();
+      }}
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -151,17 +170,24 @@ export function PostComposer({
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
       className={cn(
-        "rounded-[var(--radius-lg)] border bg-surface p-4 transition-colors",
-        dragging ? "border-foreground bg-muted" : "border-border"
+        "relative rounded-[var(--radius-xl)] border bg-surface shadow-xs transition-[border-color,box-shadow] duration-150",
+        "focus-within:border-border-strong focus-within:shadow-sm",
+        dragging ? "border-foreground/40 ring-4 ring-foreground/5" : "border-border"
       )}
     >
-      <div className="flex gap-3">
+      {dragging && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[inherit] bg-surface/85 text-sm font-medium text-foreground backdrop-blur-[1px]">
+          Drop image to attach
+        </div>
+      )}
+
+      <div className="flex gap-3 px-4 pt-4">
         {author && (
           <Avatar
             src={author.avatar_url}
             alt={author.username}
             size="sm"
-            className="mt-1 hidden sm:block"
+            className="hidden sm:flex"
           />
         )}
         <div className="min-w-0 flex-1">
@@ -175,83 +201,82 @@ export function PostComposer({
               autoGrow();
             }}
             onInput={autoGrow}
-            placeholder="What's on your mind? Use @ to mention someone"
-            className="min-h-[72px] w-full resize-none bg-transparent text-[16px] leading-relaxed text-foreground placeholder:text-subtle focus:outline-none"
+            onKeyDown={(e) => {
+              if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                e.preventDefault();
+                formRef.current?.requestSubmit();
+              }
+            }}
+            placeholder="What's happening?"
+            className="min-h-[76px] w-full resize-none bg-transparent pt-1.5 text-base leading-relaxed text-foreground placeholder:text-subtle focus:outline-none"
             maxLength={MAX}
           />
 
           {previewUrl && (
-            <div className="relative mt-2 inline-block w-full overflow-hidden rounded-[var(--radius-md)] border border-border">
+            <div className="relative mb-1 mt-2 overflow-hidden rounded-[var(--radius-lg)] border border-border">
               {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
               <img
                 src={previewUrl}
-                alt="Preview"
+                alt="Attached image preview"
                 className="max-h-80 w-full object-cover"
               />
               <button
                 type="button"
                 onClick={removeImage}
                 aria-label="Remove image"
-                className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
+                className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm transition-colors hover:bg-black/80"
               >
-                <CloseIcon size={16} />
+                <CloseIcon size={15} />
               </button>
             </div>
           )}
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">
-        <label className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-          <ImageIcon size={20} />
-          <span className="hidden sm:inline">Photo</span>
-          <input
-            ref={imageInputRef}
-            type="file"
-            name="image"
-            accept="image/*"
-            className="hidden"
-            onChange={onImageChange}
-          />
-        </label>
+      <div className="mt-2 flex items-center gap-1.5 border-t border-border px-3 py-2.5">
+        <Tooltip content="Add image">
+          <label className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-within:outline-2 focus-within:outline-ring">
+            <ImageIcon size={18} />
+            <span className="sr-only">Add image</span>
+            <input
+              ref={imageInputRef}
+              type="file"
+              name="image"
+              accept="image/*"
+              className="sr-only"
+              onChange={onImageChange}
+            />
+          </label>
+        </Tooltip>
 
-        {fixedCommunityId ? (
-          <input type="hidden" name="community_id" value={fixedCommunityId} />
-        ) : (
-          communities.length > 0 && (
-            <select
-              name="community_id"
-              aria-label="Post to community"
-              defaultValue=""
-              className="h-9 rounded-full border border-border bg-surface px-3 text-sm text-foreground focus:border-foreground focus:outline-none"
-            >
-              <option value="">Personal post</option>
-              {communities.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          )
+        {!fixedCommunityId && communities.length > 0 && (
+          <Select
+            variant="pill"
+            aria-label="Post to"
+            value={communityId}
+            onValueChange={setCommunityId}
+            options={[
+              { value: "", label: "Your followers" },
+              ...communities.map((c) => ({ value: c.id, label: c.name })),
+            ]}
+            className="max-w-[12rem]"
+          />
         )}
 
         <div className="ml-auto flex items-center gap-3">
-          {value.length > 0 && (
+          {showCount && (
             <span
+              aria-live="polite"
               className={cn(
                 "text-xs tabular-nums",
-                remaining < 0
-                  ? "text-danger"
-                  : remaining < 100
-                    ? "text-muted-foreground"
-                    : "text-subtle"
+                remaining < 20 ? "text-danger" : "text-muted-foreground"
               )}
             >
               {remaining}
             </span>
           )}
-          <Button type="submit" size="sm" loading={loading}>
-            Share
+          <Button type="submit" size="sm" loading={loading} disabled={!value.trim()}>
+            Post
           </Button>
         </div>
       </div>

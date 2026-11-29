@@ -27,7 +27,17 @@ Priority buckets: **Now** (do next) · **Next** (soon) · **Later** (someday) ·
 
 - [ ] **Batch large deletions.** Account and community deletion run in one Convex transaction (`convex/lib/accounts.ts`, `cascade.ts`). Fine now; a very large account/community could exceed transaction limits. Move to a scheduled, batched deletion (or the `@convex-dev/workflow` component) before that's plausible.
 - [ ] **Community moderator management (make the `moderator` role usable).** `moderator` exists in the schema and access rules (post/comment delete, `canModerate` UI) but **nothing can assign it** — intentional (D9). To ship: a creator-only `communities:setMemberRole` mutation (member ↔ moderator, never creator), promote/demote/remove controls in `components/community/community-tabs.tsx`, optionally notify the promoted user. Revisit whether mods can remove other mods.
-- [ ] **Invite link expiry + revocation.** `communityInvites.expiresAt` exists and is honoured but never set. Let creators pick an expiry and revoke links.
+- [ ] **Invite link expiry picker.** Links now expire after 7 days and moderators can turn all links off (2026-11-28). Optional: let creators choose the expiry and see/revoke individual links.
+- [ ] **Code-review follow-ups (2026-11-28).** From the subagent review; not yet fixed:
+  - `profiles:mentionCandidates` and `search:all` drop reserved accounts *after* `take()`, so pre-launch results can come back empty. Filter by `accessLevel` in the index range or over-fetch.
+  - Profile Media tab only filters already-loaded posts; give it its own paginated query.
+  - Composer accepts `image/*`, server only JPEG/PNG/WebP/GIF. Match the client check and `accept` to `IMAGE_TYPES`.
+  - Reply notifications don't check `canViewPost` for the recipient (metadata leak after leaving a private community).
+  - Uncaught async errors leave buttons spinning: passkey add/remove, social sign-in, mark-all-read, log out.
+  - Login form uses `action=`, so React 19 clears email/password after a failed attempt. Switch to `onSubmit` like the composer.
+  - iOS: field text is 15px (Safari zooms on focus) and `viewportFit: "cover"` is missing (safe-area padding is a no-op).
+  - Light-theme focus ring is about 2.2:1 against the page; aim for 3:1.
+  - Invite-only communities still appear in discover/search/bySlug (existence, name, member count). Decide whether that's wanted.
 - [ ] **Block / mute users.** Needs a `blocks` table, filtering in feeds/search/notifications (in the Convex queries), and UI. Privacy-relevant — design carefully.
 - [ ] **Content reporting flow (DSA notice-and-action).** Report UI on posts/comments, a `reports` table, a reviewer queue in the admin panel (actions write to `adminActions`; suspension already exists).
 - [ ] **Admin panel: next slices.** Admin delete of individual posts/comments (audited); a Launch page for `setSignupMode` + promote batch with a remaining-count (and read the mode from `appConfig` instead of `NEXT_PUBLIC_LAUNCH_MODE`); revoke-admin from the UI (granting stays CLI-only); aggregate health stats from counters rather than table scans; storage / orphaned-upload view.
@@ -41,7 +51,7 @@ Priority buckets: **Now** (do next) · **Next** (soon) · **Later** (someday) ·
 ## Later
 
 - [ ] **Expo / React Native app** calling the same Convex functions (Convex React client + Better Auth Expo client).
-- [ ] **Profile privacy settings** (Settings "Privacy" toggles are device-local placeholders).
+- [ ] **Profile privacy settings.** The device-local placeholder "Privacy" toggles were removed from Settings on 2026-11-28 (they did nothing). Add real, server-side controls when designed.
 - [ ] **Direct messages** (optional, post-MVP).
 - [ ] **Email notifications** (optional; Resend is already wired).
 - [ ] **Community rules / guidelines display** on the community page.
@@ -50,6 +60,9 @@ Priority buckets: **Now** (do next) · **Next** (soon) · **Later** (someday) ·
 
 ## Housekeeping
 
+- [ ] **Real notification preferences.** On 2026-11-28 the Settings "Notifications" switches were removed because they only wrote unused localStorage keys. If wanted, add per-type preferences on the profile and respect them in `convex/lib/notify.ts`; build the UI with `components/ui/switch.tsx`.
+- [ ] **Ignore `.claude/` in ESLint.** `npx eslint .` also lints other agent worktrees under `.claude/worktrees/` (about 51k problems, none of them in this checkout). Add `".claude/**"` to `globalIgnores` in `eslint.config.mjs`. Until then, run `npx eslint . --ignore-pattern ".claude/**"`.
+- [ ] **Smoke-test the redesign signed in.** The 2026-11-28 redesign was checked on the public pages against the real backend, and on signed-in screens with mock data in a temporary route. Click through the real `/home`, post detail and comments, communities (manage menu, invite dialog), settings (theme, passkeys) and `/admin/reservations` with a real account, in light and dark, on a phone.
 - [ ] **Fill legal placeholders** in `lib/legal/config.ts` (entity, contact, jurisdiction) and get `/legal/*` reviewed by counsel. The subprocessor list now names Convex, Resend, and Vercel (hosting + Web Analytics) — add any OAuth providers when enabled.
 - [ ] **Image compression before upload** (avatars + post images).
 - [x] **Upgrade path for Better Auth.** Done 2026-11-28: `@convex-dev/better-auth` 0.13.1 + `better-auth` 1.7.29 (and the matching core/passkey/utils/better-call/fetch set). Adapter 0.13.x allows better-auth `>=1.7.25 <1.8`, so hold 1.8 until the adapter supports it, then bump the whole set together and regenerate `generatedSchema.ts` with the matching `auth@` CLI.

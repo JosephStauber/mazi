@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { buttonClassName } from "@/components/ui/button";
 import { PRICING } from "@/lib/reserve/config";
 import { useOrigin } from "@/lib/hooks/use-origin";
+import { CopyField } from "./copy-field";
 
 /** Referral link + live count (one free week earned per friend who joins). */
 export function ReferralShare({
@@ -15,45 +14,26 @@ export function ReferralShare({
 }) {
   const origin = useOrigin();
   const link = `${origin}/reserve?ref=${referralCode}`;
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      /* clipboard blocked — the field is selectable as a fallback */
-    }
-  }
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-foreground">
-          Invite friends, earn free weeks
-        </p>
-        <span className="shrink-0 rounded-full bg-accent-muted px-2.5 py-1 text-xs font-semibold text-accent">
-          {count} joined · {count} {count === 1 ? "week" : "weeks"}
-        </span>
+    <section className="rounded-[var(--radius-lg)] border border-border bg-surface shadow-xs">
+      <div className="p-4">
+        <h2 className="text-sm font-medium text-foreground">Invite friends, earn free weeks</h2>
+        <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{PRICING.referral}</p>
+        <div className="mt-3.5">
+          <CopyField value={link} label="Referral link" />
+        </div>
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">{PRICING.referral}</p>
-
-      <div className="mt-3 flex gap-2">
-        <input
-          readOnly
-          value={link}
-          onFocus={(e) => e.currentTarget.select()}
-          className="h-10 min-w-0 flex-1 rounded-[var(--radius-md)] border border-border bg-background px-3 text-sm text-foreground"
-        />
-        <button
-          type="button"
-          onClick={copy}
-          className={buttonClassName({ variant: "default", size: "md" })}
-        >
-          {copied ? "Copied!" : "Copy"}
-        </button>
-      </div>
-    </div>
+      <dl className="grid grid-cols-2 divide-x divide-border border-t border-border">
+        <div className="px-4 py-3">
+          <dt className="text-[13px] text-muted-foreground">Friends joined</dt>
+          <dd className="mt-0.5 text-xl font-semibold tabular-nums text-foreground">{count}</dd>
+        </div>
+        <div className="px-4 py-3">
+          <dt className="text-[13px] text-muted-foreground">Free weeks earned</dt>
+          <dd className="mt-0.5 text-xl font-semibold tabular-nums text-foreground">{count}</dd>
+        </div>
+      </dl>
+    </section>
   );
 }

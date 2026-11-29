@@ -20,7 +20,7 @@ export default async function ReservedLayout({
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <ReservedHeader />
-      <main className="mx-auto w-full max-w-md flex-1 px-5 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-[30rem] flex-1 px-4 pb-16 sm:px-6">{children}</main>
     </div>
   );
 }

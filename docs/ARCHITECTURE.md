@@ -5,7 +5,8 @@ How Mazi is wired. This is the living overview; `README.md` is only a short fron
 ## Stack
 
 - **Next.js 16** (App Router, React 19, Turbopack) · TypeScript
-- **Tailwind CSS v4** — "Editorial Ink" design tokens in `app/globals.css`
+- **Tailwind CSS v4** — "Quiet" design tokens in `app/globals.css` (see `docs/DESIGN.md`)
+- **UI primitives** — Radix (`radix-ui`), Motion (`motion`), Sonner, Lucide, `tailwind-merge`; wrapped in `components/ui/`
 - **Convex** — database, server functions, file storage, live queries
 - **Better Auth** (via `@convex-dev/better-auth`) — email + password, passkeys, Google/Apple (dormant until configured)
 - **Resend** (via `@convex-dev/resend`) — transactional auth email
@@ -60,9 +61,11 @@ Grouped by domain under `components/`: `ui/`, `nav/` (incl. `app-shell.tsx`), `p
 - **Communities feed**: posts in your communities (or one filtered community), same merge technique.
 - Counts are denormalized on the documents (`likeCount`, `commentCount`, …) and kept correct by the mutations. No ranking, ever.
 
-## Design system — "Editorial Ink"
+## Design system — "Quiet"
 
-Warm paper background, rich ink text, a single vermillion accent, **Fraunces** + **Hanken Grotesk**, faint paper-grain overlay. All colors/spacing/radii are CSS variables in `app/globals.css`. **Style through tokens, not hard-coded hex.**
+Warm paper / ink palette, **Inter** (variable, optical sizes) for all UI text, the **Fraunces** "mazi." wordmark (logo only), ink pill buttons, one vermillion accent reserved for the logo, likes and unread state. All colours/radii/shadows are CSS variables in `app/globals.css`; base rules live in `@layer base` so utilities always win. **Style through tokens, not hard-coded hex.** Full spec and the audit that led to it: [`DESIGN.md`](DESIGN.md).
+
+Shell: `components/nav/app-shell.tsx` (sidebar + column + mobile tab bar) exposes `useShell()`; `PageHeader` is the one sticky bar per screen and doubles as the mobile app header (mark + notifications bell).
 
 ## Build & verify
 

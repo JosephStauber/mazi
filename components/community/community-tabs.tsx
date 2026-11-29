@@ -55,7 +55,7 @@ export function CommunityTabs({
           canModerate={canModerate}
           empty={
             <EmptyState
-              icon={<CreateIcon size={24} />}
+              icon={<CreateIcon />}
               title="No posts yet"
               description="Be the first to post in this community."
             />
@@ -68,7 +68,7 @@ export function CommunityTabs({
               <li key={member.id}>
                 <Link
                   href={`/profile/${member.profile.username}`}
-                  className="flex items-center gap-3 py-3.5 transition-colors hover:bg-muted/40"
+                  className="-mx-2 flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-3 transition-colors hover:bg-muted/60"
                 >
                   <Avatar
                     src={member.profile.avatar_url}
@@ -79,7 +79,7 @@ export function CommunityTabs({
                     {member.profile.username}
                   </span>
                   {member.role !== "member" && (
-                    <Badge className="capitalize">{member.role}</Badge>
+                    <Badge variant="outline" className="capitalize">{member.role}</Badge>
                   )}
                 </Link>
               </li>
@@ -88,7 +88,7 @@ export function CommunityTabs({
           {!membersDone && (
             <div
               ref={membersSentinel}
-              className="flex items-center justify-center py-8 text-muted-foreground"
+              className="flex items-center justify-center py-8 text-subtle"
             >
               {membersLoading && <Spinner />}
             </div>

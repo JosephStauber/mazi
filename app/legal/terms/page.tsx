@@ -29,11 +29,11 @@ export default function TermsOfService() {
           <Strong>{legal.operator}</Strong> (&ldquo;{legal.appName}&rdquo;,
           &ldquo;we&rdquo;). By creating an account or using the service, you
           agree to these Terms and to our{" "}
-          <Link href="/legal/privacy" className="text-accent hover:opacity-70">
+          <Link href="/legal/privacy" className="font-medium text-foreground underline decoration-border-strong underline-offset-[3px] transition-colors hover:decoration-foreground">
             Privacy Policy
           </Link>{" "}
           and{" "}
-          <Link href="/legal/guidelines" className="text-accent hover:opacity-70">
+          <Link href="/legal/guidelines" className="font-medium text-foreground underline decoration-border-strong underline-offset-[3px] transition-colors hover:decoration-foreground">
             Community Guidelines
           </Link>
           . If you do not agree, do not use {legal.appName}.
@@ -91,7 +91,7 @@ export default function TermsOfService() {
           these Terms or our Community Guidelines, or where required by law. You
           may stop using {legal.appName} and delete your account at any time from
           your{" "}
-          <Link href="/settings" className="text-accent hover:opacity-70">
+          <Link href="/settings" className="font-medium text-foreground underline decoration-border-strong underline-offset-[3px] transition-colors hover:decoration-foreground">
             settings
           </Link>
           .

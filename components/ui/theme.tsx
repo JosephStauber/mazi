@@ -9,10 +9,10 @@ import {
   useSyncExternalStore,
   ReactNode,
 } from "react";
-import { cn } from "@/lib/utils/cn";
-import { SunIcon, MoonIcon } from "@/components/ui/icon";
+import { Monitor, Moon, Sun } from "lucide-react";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 
-type Theme = "light" | "dark" | "system";
+export type Theme = "light" | "dark" | "system";
 
 interface ThemeContextValue {
   theme: Theme;
@@ -100,19 +100,32 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function ThemeToggle({ className }: { className?: string }) {
-  const { resolved, setTheme } = useTheme();
+export const THEME_OPTIONS: { value: Theme; label: string }[] = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "System" },
+];
+
+/** Light / Dark / System segmented control (Settings → Appearance). */
+export function ThemeSwitcher({ className }: { className?: string }) {
+  const { theme, setTheme } = useTheme();
   return (
-    <button
-      type="button"
-      aria-label="Toggle theme"
-      onClick={() => setTheme(resolved === "dark" ? "light" : "dark")}
-      className={cn(
-        "inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-all duration-150 ease-spring hover:bg-muted active:scale-90",
-        className
-      )}
-    >
-      {resolved === "dark" ? <MoonIcon size={20} /> : <SunIcon size={20} />}
-    </button>
+    <SegmentedControl
+      aria-label="Theme"
+      value={theme}
+      onChange={setTheme}
+      options={THEME_OPTIONS.map((o) => ({
+        ...o,
+        icon:
+          o.value === "light" ? (
+            <Sun size={14} aria-hidden />
+          ) : o.value === "dark" ? (
+            <Moon size={14} aria-hidden />
+          ) : (
+            <Monitor size={14} aria-hidden />
+          ),
+      }))}
+      className={className}
+    />
   );
 }

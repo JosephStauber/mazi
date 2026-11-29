@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CircleCheck, HeartHandshake, Megaphone, ShieldCheck, Sun, Timer, Users } from "lucide-react";
 import { isReservationMode } from "@/lib/reserve/config";
+import { Wordmark } from "@/components/ui/logo";
+import { Avatar } from "@/components/ui/avatar";
+import { buttonClassName } from "@/components/ui/button";
+import { CheckIcon, CommentIcon, HeartIcon } from "@/components/ui/icon";
+import { SiteFooter } from "@/components/marketing/site-footer";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -45,6 +51,7 @@ const structuredData = {
 export default function LandingPage() {
   const reserving = isReservationMode();
   const primaryHref = reserving ? "/reserve" : "/signup";
+  const primaryLabel = reserving ? "Reserve your username" : "Create your account";
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
@@ -54,118 +61,261 @@ export default function LandingPage() {
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
-      <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
-          <span className="brand text-2xl">
-            mazi<span className="brand-dot">.</span>
-          </span>
-          <div className="flex items-center gap-1.5">
-            <Link
-              href="/login"
-              className="inline-flex h-9 items-center rounded-[var(--radius-md)] px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-            >
+      <header className="sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-xl backdrop-saturate-150">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+          <Link href="/" aria-label="Mazi home">
+            <Wordmark />
+          </Link>
+          <nav className="flex items-center gap-1">
+            <Link href="/login" className={buttonClassName({ variant: "ghost", size: "sm" })}>
               Log in
             </Link>
-            <Link
-              href={primaryHref}
-              className="inline-flex h-9 items-center rounded-[var(--radius-md)] bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90"
-            >
+            <Link href={primaryHref} className={buttonClassName({ size: "sm" })}>
               {reserving ? "Reserve" : "Sign up"}
             </Link>
-          </div>
+          </nav>
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col">
-        <section className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 py-24 text-center">
-          <div className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            No algorithm · No ads · No tracking
+      <main className="flex-1">
+        {/* Hero */}
+        <section className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-28">
+          <div className="max-w-xl">
+            <p className="text-sm font-medium text-muted-foreground">
+              {reserving ? "Opening soon · Early access" : "Now open"}
+            </p>
+            <h1 className="display-heading mt-4 text-balance text-[clamp(2.75rem,6.4vw,4.5rem)] text-foreground">
+              Closer to the people who matter.
+            </h1>
+            <p className="mt-6 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
+              Catch up with your friends and family in five minutes, then get
+              back to living your life. No strangers, no ads, and nothing about
+              you shared or sold.
+            </p>
+            <div className="mt-9 flex flex-col gap-2.5 sm:flex-row">
+              <Link href={primaryHref} className={buttonClassName({ size: "lg" })}>
+                {primaryLabel}
+              </Link>
+              <Link href="#why" className={buttonClassName({ size: "lg", variant: "outline" })}>
+                Why Mazi
+              </Link>
+            </div>
+            {reserving && (
+              <p className="mt-4 text-[13px] text-subtle">
+                Free during early access. Takes about a minute.
+              </p>
+            )}
           </div>
 
-          <h1
-            className="brand animate-fade-up mt-8 text-balance text-5xl leading-[1.02] sm:text-7xl"
-            style={{ animationDelay: "60ms" }}
-          >
-            Social, without
-            <br />
-            the <span className="italic text-accent">noise.</span>
-          </h1>
+          <FeedPreview />
+        </section>
 
-          <p
-            className="animate-fade-up mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground"
-            style={{ animationDelay: "120ms" }}
-          >
-            Mazi is a minimalist social platform built on privacy, chronological
-            feeds, and small communities. You decide who you follow — and you see
-            every post, in order.
-          </p>
-
-          <div
-            className="animate-fade-up mt-10 flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-center"
-            style={{ animationDelay: "180ms" }}
-          >
-            <Link
-              href={primaryHref}
-              className="inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-md)] bg-accent px-7 text-base font-semibold text-accent-foreground shadow-[var(--shadow-md)] transition-all duration-150 ease-spring hover:opacity-90 active:scale-[0.98] sm:w-auto"
-            >
-              {reserving ? "Reserve your username" : "Get started"}
-            </Link>
-            <Link
-              href="/login"
-              className="inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-md)] border border-border-strong px-7 text-base font-medium text-foreground transition-colors hover:bg-muted sm:w-auto"
-            >
-              I have an account
-            </Link>
+        {/* Time back */}
+        <section className="border-t border-border">
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:gap-20 lg:py-28">
+            <div>
+              <h2 className="display-heading text-balance text-[clamp(2.25rem,4.6vw,3.5rem)] text-foreground">
+                Catch up in five minutes.
+                <br />
+                Then go live your life.
+              </h2>
+              <p className="mt-6 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
+                Most apps are built to keep you scrolling. Mazi is built so you can
+                see what your people are up to and put your phone down. When
+                you&rsquo;ve seen everything, the feed simply ends.
+              </p>
+            </div>
+            <ul className="space-y-3">
+              <TimePoint
+                icon={<Timer size={18} aria-hidden />}
+                title="A feed that ends"
+                body="It only holds posts from your people, so it actually runs out. No bottomless scroll."
+              />
+              <TimePoint
+                icon={<CircleCheck size={18} aria-hidden />}
+                title="Nothing random to scroll past"
+                body="No viral clips, suggested accounts or ads filling the gaps between the posts you care about."
+              />
+              <TimePoint
+                icon={<Sun size={18} aria-hidden />}
+                title="Your time, back"
+                body="Spend less of your day on your phone and more of it with the people you just caught up with."
+              />
+            </ul>
           </div>
         </section>
 
+        {/* Why */}
+        <section id="why" className="scroll-mt-20 border-t border-border bg-surface-2">
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:gap-20 lg:py-28">
+            <div className="max-w-sm">
+              <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
+                Social media was meant to bring us closer.
+              </h2>
+              <p className="mt-4 leading-relaxed text-muted-foreground">
+                Somewhere along the way it filled up with ads, strangers and
+                arguments, and the people we actually care about got lost in it.
+                Mazi goes back to the point: staying close to your people.
+              </p>
+            </div>
+            <dl className="grid gap-px overflow-hidden rounded-[var(--radius-xl)] border border-border bg-border sm:grid-cols-2">
+              <Reason
+                icon={<HeartHandshake size={18} aria-hidden />}
+                title="Your people, not strangers"
+                body="Your home feed is the friends and family you choose to follow. No influencers, no suggested accounts, no viral posts from people you've never met."
+              />
+              <Reason
+                icon={<ShieldCheck size={18} aria-hidden />}
+                title="Your data stays yours"
+                body="We never share or sell your data, and we don't build a profile of you. Download everything or delete your account whenever you like."
+              />
+              <Reason
+                icon={<Megaphone size={18} aria-hidden />}
+                title="No ads, ever"
+                body="Mazi isn't paid for by advertisers, so there's no reason to chase your attention or collect your information."
+              />
+              <Reason
+                icon={<Users size={18} aria-hidden />}
+                title="Small communities"
+                body="Spaces for your family, your friend group, your team or your street. Keep them invite-only or open them up."
+              />
+            </dl>
+          </div>
+        </section>
+
+        {/* Closing CTA */}
         <section className="border-t border-border">
-          <div className="mx-auto grid max-w-5xl gap-px overflow-hidden border-x border-border bg-border sm:grid-cols-3">
-            <Feature
-              title="Chronological"
-              body="Your feed shows posts in order, newest first. No ranking, no manipulation, no surprises."
-            />
-            <Feature
-              title="Privacy-first"
-              body="No tracking, no profiling, no data selling. Your account is yours alone."
-            />
-            <Feature
-              title="Small communities"
-              body="Meaningful spaces over mass broadcasting. Quality of connection over reach."
-            />
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-5 py-20 sm:px-8 md:flex-row md:items-center">
+            <div>
+              <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] text-foreground">
+                Bring your people back together.
+              </h2>
+              <p className="mt-2 text-muted-foreground">
+                {reserving
+                  ? "Reserve your username, invite the people you want here, and spend less time scrolling."
+                  : "Free to join. Invite your people and spend less time scrolling."}
+              </p>
+            </div>
+            <Link href={primaryHref} className={buttonClassName({ size: "lg" })}>
+              {primaryLabel}
+            </Link>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border py-8">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-5 text-sm text-muted-foreground sm:flex-row sm:justify-between">
-          <span>Mazi — Built with intention.</span>
-          <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            <Link href="/legal/privacy" className="transition-colors hover:text-foreground">
-              Privacy
-            </Link>
-            <Link href="/legal/terms" className="transition-colors hover:text-foreground">
-              Terms
-            </Link>
-            <Link href="/legal/guidelines" className="transition-colors hover:text-foreground">
-              Guidelines
-            </Link>
-            <Link href="/legal/cookies" className="transition-colors hover:text-foreground">
-              Cookies
-            </Link>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
 
-function Feature({ title, body }: { title: string; body: string }) {
+function TimePoint({
+  icon,
+  title,
+  body,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  body: string;
+}) {
   return (
-    <div className="bg-background p-8">
-      <h3 className="brand text-xl text-foreground">{title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+    <li className="flex gap-4 rounded-[var(--radius-lg)] border border-border bg-surface p-5 shadow-xs">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-foreground">
+        {icon}
+      </span>
+      <div>
+        <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{body}</p>
+      </div>
+    </li>
+  );
+}
+
+function Reason({
+  icon,
+  title,
+  body,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  body: string;
+}) {
+  return (
+    <div className="bg-surface p-6 sm:p-7">
+      <dt className="flex items-center gap-2.5 text-[15px] font-semibold text-foreground">
+        <span className="text-muted-foreground">{icon}</span>
+        {title}
+      </dt>
+      <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</dd>
+    </div>
+  );
+}
+
+const SAMPLE_POSTS = [
+  {
+    user: "maya",
+    time: "2m",
+    text: "First day of kindergarten. She insisted on the dinosaur backpack and would not be talked out of it.",
+    likes: 14,
+    comments: 6,
+  },
+  {
+    user: "dad",
+    time: "25m",
+    community: "Rossi Family",
+    text: "Sunday dinner at ours this week. Bring the kids. I'm making too much lasagna again.",
+    likes: 9,
+    comments: 11,
+  },
+  {
+    user: "sam_lee",
+    time: "1h",
+    text: "Back from Lisbon. Photos coming once I get through all 900 of them.",
+    likes: 7,
+    comments: 2,
+  },
+];
+
+/** Static illustration of the product: a feed of people you know. */
+function FeedPreview() {
+  return (
+    <div aria-hidden className="relative mx-auto w-full max-w-[460px] lg:mx-0 lg:justify-self-end">
+      <div className="overflow-hidden rounded-[var(--radius-xl)] border border-border bg-surface shadow-lg">
+        <div className="flex h-12 items-center justify-between border-b border-border px-5">
+          <span className="text-[15px] font-semibold text-foreground">Home</span>
+          <span className="text-xs text-muted-foreground">Friends &amp; family</span>
+        </div>
+        <ul className="divide-y divide-border">
+          {SAMPLE_POSTS.map((p) => (
+            <li key={p.user} className="flex gap-3 px-5 py-4">
+              <Avatar alt={p.user} size="sm" />
+              <div className="min-w-0 flex-1">
+                <p className="flex items-baseline gap-1.5 text-sm">
+                  <span className="font-semibold text-foreground">{p.user}</span>
+                  {p.community && (
+                    <span className="truncate text-muted-foreground">in {p.community}</span>
+                  )}
+                  <span className="ml-auto shrink-0 text-xs tabular-nums text-subtle">{p.time}</span>
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-foreground">{p.text}</p>
+                <div className="mt-2.5 flex gap-5 text-xs tabular-nums text-muted-foreground">
+                  <span className="flex items-center gap-1.5">
+                    <HeartIcon size={15} /> {p.likes}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <CommentIcon size={15} /> {p.comments}
+                  </span>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-center justify-center gap-2 border-t border-border bg-surface-2 px-5 py-4 text-xs font-medium text-muted-foreground">
+          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-foreground text-background">
+            <CheckIcon size={10} strokeWidth={3} />
+          </span>
+          You&rsquo;re all caught up. Go enjoy your day.
+        </div>
+      </div>
     </div>
   );
 }

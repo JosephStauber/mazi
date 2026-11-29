@@ -111,7 +111,7 @@ export default function PrivacyPolicy() {
               <Strong>{s.name}</Strong> — {s.purpose}.{" "}
               <Link
                 href={s.site}
-                className="text-accent hover:opacity-70"
+                className="font-medium text-foreground underline decoration-border-strong underline-offset-[3px] transition-colors hover:decoration-foreground"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -152,7 +152,7 @@ export default function PrivacyPolicy() {
           Depending on where you live, you have some or all of the following
           rights. To exercise them, email {legal.privacyEmail} or use the tools
           in your{" "}
-          <Link href="/settings" className="text-accent hover:opacity-70">
+          <Link href="/settings" className="font-medium text-foreground underline decoration-border-strong underline-offset-[3px] transition-colors hover:decoration-foreground">
             account settings
           </Link>
           .

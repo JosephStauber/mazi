@@ -7,6 +7,7 @@ import {
   getMembership,
   isModeratorRole,
   requireFullAccess,
+  canSeeMembers,
 } from "./lib/access";
 import { bump, deleteCommunityCascade, removeMembership } from "./lib/cascade";
 import { refLoader, toCommunityDTO } from "./lib/dto";
@@ -50,14 +51,18 @@ export const bySlug = query({
   },
 });
 
-/** Members, oldest first. Membership lists are visible to any full user (as before). */
+/** Members, oldest first. Invite-only communities show members only to members. */
 export const members = query({
   args: { communityId: v.id("communities"), paginationOpts: paginationOptsValidator },
   returns: paginated(
     v.object({ id: v.string(), role: communityRoleV, created_at: v.string(), profile: profileRefV })
   ),
   handler: async (ctx, { communityId, paginationOpts }) => {
-    await requireFullAccess(ctx);
+    const viewer = await requireFullAccess(ctx);
+    const community = await ctx.db.get(communityId);
+    if (!community || !(await canSeeMembers(ctx, viewer, community))) {
+      return { page: [], isDone: true, continueCursor: "" };
+    }
     const rows = await ctx.db
       .query("communityMembers")
       .withIndex("by_community", (q) => q.eq("communityId", communityId))
@@ -223,21 +228,54 @@ export const inviteByUsername = mutation({
   },
 });
 
-/** A reusable invite link; returns the token (the client builds the URL). */
+/** How long a shareable invite link stays usable. */
+const INVITE_LINK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * A reusable invite link that expires after INVITE_LINK_TTL_MS. Returns the
+ * token and its expiry (the client builds the URL).
+ */
 export const createInviteLink = mutation({
   args: { communityId: v.id("communities") },
-  returns: v.string(),
+  returns: v.object({ token: v.string(), expiresAt: v.number() }),
   handler: async (ctx, { communityId }) => {
     const viewer = await requireModerator(ctx, communityId);
     await enforceRateLimit(ctx, "invite", viewer._id);
     const token = randomToken(24);
+    const expiresAt = Date.now() + INVITE_LINK_TTL_MS;
     await ctx.db.insert("communityInvites", {
       communityId,
       inviterId: viewer._id,
       token,
       status: "pending",
+      expiresAt,
     });
-    return token;
+    return { token, expiresAt };
+  },
+});
+
+/**
+ * Turn off every live invite link for a community (moderators). Targeted
+ * username invites are left alone. Links made before links had an expiry are
+ * covered too, since they're matched on `token`, not on `expiresAt`.
+ */
+export const revokeInviteLinks = mutation({
+  args: { communityId: v.id("communities") },
+  returns: v.object({ revoked: v.number() }),
+  handler: async (ctx, { communityId }) => {
+    await requireModerator(ctx, communityId);
+    const now = Date.now();
+    let revoked = 0;
+    for await (const invite of ctx.db
+      .query("communityInvites")
+      .withIndex("by_community", (q) => q.eq("communityId", communityId))) {
+      if (!invite.token || invite.status !== "pending") continue;
+      if (invite.expiresAt && invite.expiresAt <= now) continue;
+      // Expiring it in place reuses the existing "expired" checks everywhere.
+      await ctx.db.patch(invite._id, { expiresAt: now - 1 });
+      revoked++;
+    }
+    return { revoked };
   },
 });
 

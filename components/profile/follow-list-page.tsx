@@ -8,7 +8,7 @@ import { useViewer } from "@/components/providers/viewer";
 import { usePaginatedList } from "@/lib/hooks/use-paginated-list";
 import { UserList } from "@/components/profile/user-list";
 import { PageHeader } from "@/components/nav/page-header";
-import { Spinner } from "@/components/ui/spinner";
+import { RowSkeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { UserPlusIcon } from "@/components/ui/icon";
 
@@ -28,7 +28,7 @@ export function FollowListPage({ kind }: { kind: "followers" | "following" }) {
     return (
       <div>
         <PageHeader title="Profile" back />
-        <EmptyState icon={<UserPlusIcon size={24} />} title="This account doesn't exist" />
+        <EmptyState icon={<UserPlusIcon />} title="This account doesn't exist" />
       </div>
     );
   }
@@ -43,9 +43,7 @@ export function FollowListPage({ kind }: { kind: "followers" | "following" }) {
       />
       <div className="pt-2">
         {!data ? (
-          <div className="flex justify-center py-12 text-muted-foreground">
-            <Spinner />
-          </div>
+          <RowSkeleton count={6} />
         ) : (
           <UserList
             list={list}

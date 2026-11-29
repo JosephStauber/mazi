@@ -41,7 +41,10 @@ export async function proxy(request: NextRequest) {
   if (!hasSession && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.search = "";
+    // Remember where they were going (e.g. an invite link) so login can send
+    // them back. The auth pages only accept same-origin paths (safeNextPath).
+    const next = pathname + request.nextUrl.search;
+    url.search = pathname === "/home" ? "" : `?next=${encodeURIComponent(next)}`;
     return NextResponse.redirect(url);
   }
 

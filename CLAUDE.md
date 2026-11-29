@@ -15,6 +15,7 @@ Read the doc that matches your task; skim the rest. They live in [`docs/`](docs/
 | [`docs/DEVLOG.md`](docs/DEVLOG.md) | **Always, first** | Reverse-chronological log of every change made to the project. Tells you what recently happened and why. |
 | [`docs/TODO.md`](docs/TODO.md) | Planning / picking work | The backlog. Check before proposing new work — it may already be tracked or deliberately deferred. |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Non-trivial code changes | How the app is wired: layers, data flow, routing, design system. |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | Any UI work | The design audit and the "Quiet" design system: type, colour, shape, motion, components, rules of thumb. |
 | [`docs/SECURITY.md`](docs/SECURITY.md) | Anything touching data access, auth, storage, or Convex functions | Trust model, per-area access rules, upload rules, secrets handling. |
 | [`docs/DATABASE.md`](docs/DATABASE.md) | Schema work | Convex tables, indexes, counters, auth triggers, cascades, feed pagination. |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Before reversing an approach | Why we work this way (ADR-style log). |
@@ -52,7 +53,7 @@ Note: the route guard is **`proxy.ts`** (Next.js 16 naming), not `middleware.ts`
 - **Notifications** are written only server-side, inside the mutation that causes them (`convex/lib/notify.ts`).
 - **Uploads:** `files:generateUploadUrl` → POST the file → pass the storage id to a mutation that calls `claimImage`. Post images are only ever rendered through `/api/images/[postId]`.
 - **Text rendering:** user text goes through `RichText` (React nodes, mentions → links). Never `dangerouslySetInnerHTML` on user content.
-- **Design tokens** (Editorial Ink identity — warm paper, ink, single vermillion accent, Fraunces + Hanken Grotesk) are CSS variables in `app/globals.css`. Style through tokens, not hard-coded hex.
+- **Design system** ("Quiet": the original warm paper/ink palette, Inter for all UI text, the Fraunces "mazi." wordmark, ink primary buttons, one vermillion accent used only for the logo, likes and unread) is documented in [`docs/DESIGN.md`](docs/DESIGN.md). Tokens are CSS variables in `app/globals.css`. Style through tokens, not hard-coded hex. Build UI from `components/ui/` (Radix-based menus, dialogs, selects, switches, tooltips; Sonner toasts; Lucide icons via `icon.tsx`); don't hand-roll outside-click menus or colour a headline word for emphasis.
 - TypeScript, no new runtime deps unless justified. Prefer the shortest correct diff; reuse what's there.
 
 ## Before you call a task done

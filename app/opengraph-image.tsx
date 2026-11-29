@@ -1,15 +1,17 @@
 import { ImageResponse } from "next/og";
 
 // Link-preview card for every page (Open Graph + Twitter fall back to it).
-// CSS variables don't exist in the image renderer, so the Editorial Ink
-// light-theme values from app/globals.css are repeated here.
+// CSS variables don't exist in the image renderer, so the light-theme values
+// from app/globals.css are repeated here. Per docs/DESIGN.md: no coloured or
+// italic headline words; the accent appears only in the wordmark's dot.
 const paper = "#faf6ef";
 const ink = "#1f1b16";
 const muted = "#7a7164";
 const border = "#e4dccd";
 const accent = "#e8552d";
 
-export const alt = "Mazi — Social, without the noise. No algorithm, no ads, no tracking.";
+export const alt =
+  "Mazi — Closer to the people who matter. Catch up with your friends and family in five minutes, then get back to your life.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -26,34 +28,30 @@ export default function OpengraphImage() {
           padding: 80,
           background: paper,
           color: ink,
-          fontFamily: "serif",
+          fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", fontSize: 56, fontWeight: 700 }}>
+        <div style={{ display: "flex", fontSize: 56, fontWeight: 700, fontFamily: "serif" }}>
           mazi<span style={{ color: accent }}>.</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: 104, lineHeight: 1.02, fontWeight: 700 }}>
-            Social, without
+          <div style={{ display: "flex", fontSize: 92, lineHeight: 1.05, fontWeight: 700, letterSpacing: -3 }}>
+            Closer to the people
           </div>
-          <div style={{ display: "flex", fontSize: 104, lineHeight: 1.02, fontWeight: 700 }}>
-            the&nbsp;<span style={{ color: accent, fontStyle: "italic" }}>noise.</span>
+          <div style={{ display: "flex", fontSize: 92, lineHeight: 1.05, fontWeight: 700, letterSpacing: -3 }}>
+            who matter.
           </div>
         </div>
         <div
           style={{
             display: "flex",
-            alignItems: "center",
-            gap: 16,
             paddingTop: 32,
             borderTop: `2px solid ${border}`,
-            fontSize: 32,
+            fontSize: 30,
             color: muted,
-            fontFamily: "sans-serif",
           }}
         >
-          <div style={{ width: 12, height: 12, borderRadius: 6, background: accent }} />
-          No algorithm · No ads · No tracking — mazi.social
+          Friends and family · No ads · Your data never shared or sold
         </div>
       </div>
     ),

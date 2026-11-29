@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Button } from "@/components/ui/button";
+import { Camera } from "lucide-react";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar } from "@/components/ui/avatar";
-import { Spinner } from "@/components/ui/spinner";
+import { LoadingBlock, Spinner } from "@/components/ui/spinner";
 import { PageHeader } from "@/components/nav/page-header";
 import { useToast } from "@/components/ui/toast";
 import { errorMessage } from "@/lib/utils/errors";
@@ -68,44 +69,67 @@ export function ProfileSettingsForm() {
       <PageHeader title="Edit profile" back />
 
       {!profile ? (
-        <div className="flex justify-center py-16 text-muted-foreground">
-          <Spinner />
-        </div>
+        <LoadingBlock />
       ) : (
-        <div className="space-y-6 pt-5">
+        <div className="space-y-8 pt-6">
           <div className="flex items-center gap-4">
-            <Avatar src={profile.avatar_url} alt={profile.username} size="lg" />
-            <label className="cursor-pointer rounded-full border border-border px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted">
-              {uploading ? "Uploading…" : "Change photo"}
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                className="hidden"
-                disabled={uploading}
-                onChange={handleAvatarUpload}
-              />
-            </label>
+            <div className="relative">
+              <Avatar src={profile.avatar_url} alt={profile.username} size="lg" />
+              {uploading && (
+                <div className="absolute inset-0 flex items-center justify-center rounded-full bg-background/70 text-foreground">
+                  <Spinner />
+                </div>
+              )}
+            </div>
+            <div>
+              <label
+                className={buttonClassName({
+                  variant: "outline",
+                  size: "sm",
+                  className: "cursor-pointer focus-within:outline-2 focus-within:outline-ring",
+                })}
+              >
+                <Camera size={14} aria-hidden />
+                {uploading ? "Uploading…" : "Change photo"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="sr-only"
+                  disabled={uploading}
+                  onChange={handleAvatarUpload}
+                />
+              </label>
+              <p className="mt-2 text-[13px] text-muted-foreground">JPG, PNG, WebP or GIF, up to 2MB.</p>
+            </div>
           </div>
 
           {/* Keyed by id so defaults reset if the profile identity changes. */}
-          <form key={profile.id} action={handleProfileUpdate} className="space-y-4">
+          <form key={profile.id} action={handleProfileUpdate} className="space-y-5">
             <Input
               id="username"
               name="username"
               label="Username"
+              autoCapitalize="none"
+              spellCheck={false}
+              leading={<span className="text-[15px]">@</span>}
               defaultValue={profile.username}
+              hint="Letters, numbers, and underscores."
             />
             <Textarea
               id="bio"
               name="bio"
               label="Bio"
+              rows={3}
               defaultValue={profile.bio ?? ""}
               maxLength={160}
-              placeholder="Tell people about yourself"
+              placeholder="A line or two about you"
+              hint="Up to 160 characters."
             />
-            <Button type="submit" loading={loading}>
-              Save changes
-            </Button>
+            <div className="flex justify-end">
+              <Button type="submit" loading={loading}>
+                Save changes
+              </Button>
+            </div>
           </form>
         </div>
       )}

@@ -3,17 +3,37 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronsUpDown, Monitor, Moon, Sun, User } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
-import { ThemeToggle } from "@/components/ui/theme";
+import { CountBadge } from "@/components/ui/badge";
+import { Logomark, Wordmark } from "@/components/ui/logo";
+import { Tooltip } from "@/components/ui/tooltip";
+import { buttonClassName } from "@/components/ui/button";
+import { useTheme, type Theme } from "@/components/ui/theme";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { isNavActive } from "@/components/nav/nav-utils";
 import {
   HomeIcon,
   SearchIcon,
   CommunitiesIcon,
-  CreateIcon,
   BellIcon,
   SettingsIcon,
+  LogOutIcon,
+  PlusIcon,
 } from "@/components/ui/icon";
+import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils/cn";
 import type { Profile } from "@/lib/types/database";
 
@@ -24,6 +44,7 @@ interface DesktopNavProps {
 
 export function DesktopNav({ user, unreadCount }: DesktopNavProps) {
   const pathname = usePathname();
+  const profileHref = `/profile/${user.username}`;
 
   const items: {
     href: string;
@@ -31,49 +52,38 @@ export function DesktopNav({ user, unreadCount }: DesktopNavProps) {
     icon: (active: boolean) => ReactNode;
     badge?: number;
   }[] = [
-    { href: "/home", label: "Home", icon: (a) => <HomeIcon filled={a} size={24} /> },
-    {
-      href: "/search",
-      label: "Search",
-      icon: (a) => <SearchIcon filled={a} size={24} />,
-    },
+    { href: "/home", label: "Home", icon: (a) => <HomeIcon filled={a} size={20} /> },
+    { href: "/search", label: "Search", icon: (a) => <SearchIcon filled={a} size={20} /> },
     {
       href: "/communities",
       label: "Communities",
-      icon: (a) => <CommunitiesIcon filled={a} size={24} />,
+      icon: (a) => <CommunitiesIcon filled={a} size={20} />,
     },
     {
       href: "/notifications",
       label: "Notifications",
-      icon: (a) => <BellIcon filled={a} size={24} />,
+      icon: (a) => <BellIcon filled={a} size={20} />,
       badge: unreadCount,
     },
     {
-      href: "/compose",
-      label: "Create",
-      icon: (a) => <CreateIcon filled={a} size={24} />,
+      href: profileHref,
+      label: "Profile",
+      icon: (a) => <User size={20} strokeWidth={a ? 2.25 : 1.75} aria-hidden />,
     },
   ];
 
-  const profileHref = `/profile/${user.username}`;
-  const profileActive = isNavActive(pathname, profileHref);
-
   return (
-    <aside className="sticky top-0 z-50 hidden h-dvh w-[76px] shrink-0 flex-col border-r border-border bg-background/80 px-3 pb-4 pt-7 backdrop-blur-xl xl:w-[260px] md:flex">
+    <aside className="sticky top-0 z-50 hidden h-dvh w-[72px] shrink-0 flex-col px-3 py-4 md:flex xl:w-[244px] xl:px-4">
       <Link
         href="/home"
         aria-label="Mazi home"
-        className="mb-8 flex h-10 items-center px-2 xl:px-3"
+        className="mb-6 flex h-10 items-center justify-center rounded-[var(--radius-md)] xl:justify-start xl:px-2.5"
       >
-        <span className="brand hidden text-[1.75rem] xl:inline">
-          mazi<span className="brand-dot">.</span>
-        </span>
-        <span className="brand text-[1.75rem] xl:hidden">
-          m<span className="brand-dot">.</span>
-        </span>
+        <Logomark size={28} className="xl:hidden" />
+        <Wordmark className="hidden xl:inline-block" />
       </Link>
 
-      <nav className="flex flex-1 flex-col gap-1">
+      <nav aria-label="Primary" className="flex flex-col gap-0.5">
         {items.map((item) => {
           const active = isNavActive(pathname, item.href);
           return (
@@ -88,30 +98,25 @@ export function DesktopNav({ user, unreadCount }: DesktopNavProps) {
             </NavLink>
           );
         })}
-
-        <NavLink href={profileHref} active={profileActive} label="Profile">
-          <Avatar
-            src={user.avatar_url}
-            alt={user.username}
-            size="xs"
-            className={cn(
-              "ring-offset-2 ring-offset-background",
-              profileActive ? "ring-2 ring-foreground" : "ring-0"
-            )}
-          />
-        </NavLink>
-
-        <div className="flex-1" />
-
-        <div className="flex items-center gap-1 px-1 xl:px-2">
-          <NavLink href="/settings" active={isNavActive(pathname, "/settings")} label="Settings" muted>
-            <SettingsIcon size={23} />
-          </NavLink>
-        </div>
-        <div className="px-1 xl:px-2">
-          <ThemeToggle />
-        </div>
       </nav>
+
+      <Tooltip content="New post" side="right" className="xl:hidden">
+        <Link
+          href="/compose"
+          aria-label="New post"
+          className={buttonClassName({
+            size: "lg",
+            className: "mx-auto mt-5 w-11 px-0 xl:mx-0 xl:w-full xl:px-5",
+          })}
+        >
+          <PlusIcon size={18} strokeWidth={2.25} />
+          <span className="hidden xl:inline">New post</span>
+        </Link>
+      </Tooltip>
+
+      <div className="flex-1" />
+
+      <AccountMenu user={user} />
     </aside>
   );
 }
@@ -121,37 +126,101 @@ function NavLink({
   active,
   label,
   badge,
-  muted,
   children,
 }: {
   href: string;
   active: boolean;
   label: string;
   badge?: number;
-  muted?: boolean;
   children: ReactNode;
 }) {
   return (
-    <Link
-      href={href}
-      className={cn(
-        "group relative flex items-center gap-4 rounded-[var(--radius-md)] px-3 py-2.5 transition-colors duration-150 touch-manipulation",
-        active
-          ? "bg-accent-muted font-semibold text-foreground"
-          : muted
-            ? "text-muted-foreground hover:bg-muted hover:text-foreground"
-            : "text-foreground hover:bg-muted"
-      )}
-    >
-      <span className="relative flex h-7 w-7 shrink-0 items-center justify-center transition-transform duration-150 ease-spring group-active:scale-90">
-        {children}
-        {badge != null && badge > 0 && (
-          <span className="absolute -right-1.5 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-accent-foreground ring-2 ring-background">
-            {badge > 99 ? "99+" : badge}
-          </span>
+    <Tooltip content={label} side="right" className="xl:hidden">
+      <Link
+        href={href}
+        aria-label={label}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "group relative flex h-11 items-center justify-center gap-3 rounded-[var(--radius-md)] text-[15px] transition-colors duration-150 xl:justify-start xl:px-2.5",
+          active
+            ? "font-semibold text-foreground"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground"
         )}
-      </span>
-      <span className="hidden text-[15px] xl:inline">{label}</span>
-    </Link>
+      >
+        <span className="relative flex h-6 w-6 shrink-0 items-center justify-center">
+          {children}
+          {badge != null && badge > 0 && (
+            <CountBadge count={badge} className="absolute -right-2 -top-1.5" />
+          )}
+        </span>
+        <span className="hidden xl:inline">{label}</span>
+      </Link>
+    </Tooltip>
+  );
+}
+
+const themeIcon: Record<Theme, ReactNode> = {
+  light: <Sun size={16} aria-hidden />,
+  dark: <Moon size={16} aria-hidden />,
+  system: <Monitor size={16} aria-hidden />,
+};
+
+/** Avatar + username → profile, settings, theme, log out. */
+function AccountMenu({ user }: { user: Profile }) {
+  const { theme, setTheme } = useTheme();
+  return (
+    <Menu>
+      <MenuTrigger asChild>
+        <button
+          type="button"
+          aria-label="Account menu"
+          className="flex h-12 w-full items-center justify-center gap-2.5 rounded-[var(--radius-md)] text-left transition-colors hover:bg-muted data-[state=open]:bg-muted xl:justify-start xl:px-2"
+        >
+          <Avatar src={user.avatar_url} alt={user.username} size="sm" className="h-8 w-8" />
+          <span className="hidden min-w-0 flex-1 xl:block">
+            <span className="block truncate text-sm font-medium text-foreground">
+              {user.username}
+            </span>
+            <span className="block truncate text-xs text-muted-foreground">@{user.username}</span>
+          </span>
+          <ChevronsUpDown size={15} className="hidden shrink-0 text-subtle xl:block" aria-hidden />
+        </button>
+      </MenuTrigger>
+      <MenuContent align="start" className="w-56">
+        <MenuLabel>@{user.username}</MenuLabel>
+        <MenuItem asChild>
+          <Link href={`/profile/${user.username}`}>
+            <User size={16} aria-hidden />
+            <span className="flex-1">Your profile</span>
+          </Link>
+        </MenuItem>
+        <MenuItem asChild>
+          <Link href="/settings">
+            <SettingsIcon size={16} />
+            <span className="flex-1">Settings</span>
+          </Link>
+        </MenuItem>
+        <MenuSub>
+          <MenuSubTrigger icon={themeIcon[theme]}>Appearance</MenuSubTrigger>
+          <MenuSubContent>
+            <MenuRadioGroup value={theme} onValueChange={(v) => setTheme(v as Theme)}>
+              <MenuRadioItem value="light" icon={themeIcon.light}>Light</MenuRadioItem>
+              <MenuRadioItem value="dark" icon={themeIcon.dark}>Dark</MenuRadioItem>
+              <MenuRadioItem value="system" icon={themeIcon.system}>System</MenuRadioItem>
+            </MenuRadioGroup>
+          </MenuSubContent>
+        </MenuSub>
+        <MenuSeparator />
+        <MenuItem
+          icon={<LogOutIcon size={16} />}
+          onSelect={async () => {
+            await authClient.signOut();
+            window.location.href = "/login";
+          }}
+        >
+          Log out
+        </MenuItem>
+      </MenuContent>
+    </Menu>
   );
 }

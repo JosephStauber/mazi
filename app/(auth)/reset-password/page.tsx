@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
 import { passwordSchema } from "@/lib/validators/auth";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
+import { CheckIcon } from "@/components/ui/icon";
+import { AuthShell, AuthLink, FormError } from "@/components/auth/auth-shell";
 import { Input } from "@/components/ui/input";
 
 function ResetPasswordForm() {
@@ -41,25 +43,25 @@ function ResetPasswordForm() {
 
   if (!token || linkError) {
     return (
-      <p className="text-center text-sm text-muted-foreground">
-        This reset link is invalid or has expired.{" "}
-        <Link href="/forgot-password" className="font-semibold text-foreground hover:underline">
-          Request a new one
+      <div className="space-y-4">
+        <FormError>This reset link is invalid or has expired.</FormError>
+        <Link href="/forgot-password" className={buttonClassName({ size: "lg", fullWidth: true })}>
+          Request a new link
         </Link>
-        .
-      </p>
+      </div>
     );
   }
 
   if (done) {
     return (
-      <p className="text-center text-sm text-muted-foreground">
-        Your password has been updated.{" "}
-        <Link href="/login" className="font-semibold text-foreground hover:underline">
+      <div className="space-y-4">
+        <p className="flex items-center gap-2.5 rounded-[var(--radius-md)] border border-border bg-surface-2 px-3 py-2.5 text-[13px] text-foreground">
+          <CheckIcon size={15} /> Your password has been updated.
+        </p>
+        <Link href="/login" className={buttonClassName({ size: "lg", fullWidth: true })}>
           Log in
         </Link>
-        .
-      </p>
+      </div>
     );
   }
 
@@ -70,7 +72,6 @@ function ResetPasswordForm() {
         name="password"
         type="password"
         label="New password"
-        placeholder="••••••••"
         required
         minLength={8}
         autoComplete="new-password"
@@ -81,11 +82,10 @@ function ResetPasswordForm() {
         name="confirm"
         type="password"
         label="Confirm new password"
-        placeholder="••••••••"
         required
         autoComplete="new-password"
       />
-      {error && <p className="text-sm text-danger">{error}</p>}
+      <FormError>{error}</FormError>
       <Button type="submit" fullWidth size="lg" loading={loading}>
         Update password
       </Button>
@@ -95,18 +95,14 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="flex min-h-dvh items-center justify-center px-5 py-12">
-      <div className="w-full max-w-sm animate-fade-up">
-        <div className="mb-8 text-center">
-          <Link href="/" className="brand text-4xl">
-            mazi<span className="brand-dot">.</span>
-          </Link>
-          <h1 className="brand mt-6 text-2xl text-foreground">Choose a new password</h1>
-        </div>
-        <Suspense fallback={null}>
-          <ResetPasswordForm />
-        </Suspense>
-      </div>
-    </div>
+    <AuthShell
+      title="Choose a new password"
+      description="Pick something you haven't used on Mazi before."
+      footer={<AuthLink href="/login">Back to log in</AuthLink>}
+    >
+      <Suspense fallback={null}>
+        <ResetPasswordForm />
+      </Suspense>
+    </AuthShell>
   );
 }

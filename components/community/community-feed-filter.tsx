@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { Select } from "@/components/ui/select";
 
 interface CommunityFeedFilterProps {
   /** Communities the user is a member of (for the filter dropdown). */
@@ -31,20 +32,15 @@ export function CommunityFeedFilter({
   }
 
   return (
-    <label className="flex items-center gap-2 text-xs text-muted-foreground">
-      <span className="shrink-0">Showing</span>
-      <select
-        className="h-9 flex-1 rounded-full border border-border bg-muted/40 px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus:border-foreground focus:outline-none focus:ring-4 focus:ring-foreground/5"
-        value={selected}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        <option value="">All my communities</option>
-        {memberCommunities.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      variant="pill"
+      aria-label="Filter community feed"
+      value={selected}
+      onValueChange={onChange}
+      options={[
+        { value: "", label: "All my communities" },
+        ...memberCommunities.map((c) => ({ value: c.id, label: c.name })),
+      ]}
+    />
   );
 }

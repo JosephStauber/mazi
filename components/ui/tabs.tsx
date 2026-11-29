@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils/cn";
 
 interface TabItem {
@@ -29,6 +30,8 @@ export function Tabs({
   className,
 }: TabsProps) {
   const tabRefs = useRef<(HTMLElement | null)[]>([]);
+  // One shared-layout id per tablist so the indicator glides between tabs.
+  const layoutId = `tab-indicator-${useId()}`;
 
   const isActive = (item: TabItem) =>
     item.href ? activeHref === item.href : activeValue === item.value;
@@ -53,32 +56,37 @@ export function Tabs({
 
   return (
     <div
-      className={cn(
-        "flex w-full items-stretch border-b border-border",
-        className
-      )}
+      className={cn("flex w-full items-stretch border-b border-border", className)}
       role="tablist"
     >
       {items.map((item, i) => {
         const active = isActive(item);
 
         const inner = (
-          <span className="relative flex items-center justify-center gap-1.5 px-1 pb-3 pt-1">
+          <span className="relative flex h-11 items-center justify-center gap-1.5 px-1">
             {item.label}
             {typeof item.count === "number" && (
-              <span className="text-xs text-subtle">{item.count}</span>
+              <span
+                className={cn(
+                  "text-xs tabular-nums",
+                  active ? "text-muted-foreground" : "text-subtle"
+                )}
+              >
+                {item.count}
+              </span>
             )}
-            <span
-              className={cn(
-                "absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-foreground transition-transform duration-200 ease-spring",
-                active ? "scale-x-100" : "scale-x-0"
-              )}
-            />
+            {active && (
+              <motion.span
+                layoutId={layoutId}
+                className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-foreground"
+                transition={{ type: "spring", stiffness: 520, damping: 42 }}
+              />
+            )}
           </span>
         );
 
         const classes = cn(
-          "flex-1 text-center text-sm font-semibold transition-colors",
+          "flex-1 text-center text-sm font-medium transition-colors duration-150 focus-visible:outline-offset-[-2px]",
           active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
         );
 
