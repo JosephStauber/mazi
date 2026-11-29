@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { PostCard } from "@/components/post/post-card";
 import { Spinner } from "@/components/ui/spinner";
 import { FeedSkeleton } from "@/components/ui/skeleton";
+import { CheckIcon } from "@/components/ui/icon";
 import type { PaginatedList } from "@/lib/hooks/use-paginated-list";
 import type { PostWithAuthor } from "@/lib/types/database";
 
@@ -37,17 +38,29 @@ export function InfiniteFeed({ feed, currentUserId, canModerate, empty }: Infini
       {!done && (
         <div
           ref={sentinelRef}
-          className="flex items-center justify-center py-8 text-muted-foreground"
+          className="flex items-center justify-center py-8 text-subtle"
         >
           {loading && <Spinner />}
         </div>
       )}
 
-      {done && posts.length > 0 && (
-        <p className="py-8 text-center text-xs text-subtle">
-          You&apos;re all caught up.
-        </p>
-      )}
+      {done && posts.length > 0 && <CaughtUp />}
+    </div>
+  );
+}
+
+/** End-of-feed marker — Mazi's feeds end. */
+export function CaughtUp() {
+  return (
+    <div className="flex items-center gap-3 py-10 text-[13px] text-muted-foreground">
+      <span className="h-px flex-1 bg-border" />
+      <span className="flex items-center gap-2">
+        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-foreground text-background">
+          <CheckIcon size={10} strokeWidth={3} />
+        </span>
+        You&rsquo;re all caught up
+      </span>
+      <span className="h-px flex-1 bg-border" />
     </div>
   );
 }

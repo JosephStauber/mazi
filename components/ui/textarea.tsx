@@ -1,34 +1,34 @@
-import { TextareaHTMLAttributes, forwardRef } from "react";
+import { TextareaHTMLAttributes, forwardRef, useId } from "react";
 import { cn } from "@/lib/utils/cn";
+import { FieldLabel, FieldMessage, fieldClassName } from "@/components/ui/input";
 
 interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
+  hint?: string;
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ label, error, className, id, ...props }, ref) => {
+  ({ label, error, hint, className, id, ...props }, ref) => {
+    const autoId = useId();
+    const fieldId = id ?? autoId;
+    const msgId = `${fieldId}-msg`;
     return (
       <div className="space-y-1.5">
-        {label && (
-          <label htmlFor={id} className="block text-sm font-medium text-foreground">
-            {label}
-          </label>
-        )}
+        {label && <FieldLabel htmlFor={fieldId}>{label}</FieldLabel>}
         <textarea
           ref={ref}
-          id={id}
+          id={fieldId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? msgId : undefined}
           className={cn(
-            "flex min-h-[88px] w-full resize-none rounded-[var(--radius-md)] border bg-surface px-3.5 py-3 text-[15px] leading-relaxed text-foreground transition-colors",
-            "placeholder:text-subtle",
-            "focus-visible:outline-none focus-visible:border-foreground focus-visible:ring-4 focus-visible:ring-foreground/5",
-            "disabled:cursor-not-allowed disabled:opacity-50",
-            error ? "border-danger" : "border-border",
+            fieldClassName,
+            "min-h-[88px] resize-none px-3 py-2.5 leading-relaxed",
             className
           )}
           {...props}
         />
-        {error && <p className="text-sm text-danger">{error}</p>}
+        <FieldMessage id={msgId} error={error} hint={hint} />
       </div>
     );
   }

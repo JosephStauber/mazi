@@ -81,11 +81,11 @@ export const PRICING = {
     name: "Mazi",
     price: "$4.99",
     cadence: "/month after launch",
-    blurb: "The whole app — chronological, private, no ads.",
+    blurb: "The whole app: private, ad-free, just your people.",
     features: [
-      "Chronological feeds",
+      "Friends and family, not strangers",
       "Small communities",
-      "No ads, no tracking, ever",
+      "No ads, and your data is never shared or sold",
     ],
   },
   /** Referral promise surfaced in the funnel + invite panel. */

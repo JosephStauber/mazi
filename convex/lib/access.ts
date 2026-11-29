@@ -87,6 +87,20 @@ export async function canViewPost(
   return (await getMembership(ctx, community._id, viewer._id)) !== null;
 }
 
+/**
+ * Who belongs to a community: public to every full user for public communities;
+ * for invite-only ones, only to members, so a private group doesn't reveal who
+ * is in it (the member list, or a profile's community chips).
+ */
+export async function canSeeMembers(
+  ctx: QueryCtx,
+  viewer: Viewer,
+  community: Doc<"communities">
+): Promise<boolean> {
+  if (community.privacyType === "public") return true;
+  return (await getMembership(ctx, community._id, viewer._id)) !== null;
+}
+
 /** Load a post the viewer may see, or throw a not-found (no existence leak). */
 export async function requireVisiblePost(
   ctx: QueryCtx,

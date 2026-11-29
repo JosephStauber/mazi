@@ -15,7 +15,9 @@ import {
   CommunitiesIcon,
   AtIcon,
   BellIcon,
+  CheckIcon,
 } from "@/components/ui/icon";
+import { cn } from "@/lib/utils/cn";
 import type { NotificationWithActor, NotificationType } from "@/lib/types/database";
 import { formatRelative } from "@/lib/utils/date";
 import { errorMessage } from "@/lib/utils/errors";
@@ -24,23 +26,21 @@ interface NotificationItemProps {
   notification: NotificationWithActor;
 }
 
-function message(n: NotificationWithActor): string {
-  const actor = n.actor?.username ?? "Someone";
+/** The action phrase after the actor's name. */
+function action(n: NotificationWithActor): string {
   switch (n.type) {
     case "like":
-      return `${actor} liked your post`;
+      return "liked your post";
     case "comment":
-      return `${actor} commented on your post`;
+      return "commented on your post";
     case "follow":
-      return `${actor} started following you`;
+      return "followed you";
     case "community_invite":
-      return `${actor} invited you to ${n.community?.name ?? "a community"}`;
+      return `invited you to ${n.community?.name ?? "a community"}`;
     case "mention":
-      return n.comment_id
-        ? `${actor} mentioned you in a comment`
-        : `${actor} mentioned you in a post`;
+      return n.comment_id ? "mentioned you in a comment" : "mentioned you in a post";
     default:
-      return "New notification";
+      return "sent you a notification";
   }
 }
 
@@ -48,7 +48,7 @@ const badge: Record<
   NotificationType,
   { icon: typeof HeartIcon; className: string }
 > = {
-  like: { icon: HeartIcon, className: "bg-danger text-white" },
+  like: { icon: HeartIcon, className: "bg-accent text-accent-foreground" },
   comment: { icon: CommentIcon, className: "bg-foreground text-background" },
   follow: { icon: UserPlusIcon, className: "bg-foreground text-background" },
   community_invite: {
@@ -108,36 +108,47 @@ export function NotificationItem({ notification: n }: NotificationItemProps) {
 
   return (
     <div
-      className={`relative flex items-start gap-3 px-1 py-3.5 transition-colors ${
-        n.read ? "" : "bg-muted/30"
-      }`}
+      className={cn(
+        "relative -mx-4 flex items-start gap-3 px-4 py-3.5 transition-colors sm:-mx-6 sm:px-6",
+        !n.read && "bg-surface-2"
+      )}
     >
       {!n.read && (
-        <span className="absolute right-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-danger" />
+        <span
+          aria-label="Unread"
+          className="absolute left-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-accent sm:left-2.5"
+        />
       )}
 
       <div className="relative shrink-0">
         {n.actor ? (
-          <Link href={`/profile/${n.actor.username}`}>
+          <Link href={`/profile/${n.actor.username}`} aria-label={n.actor.username}>
             <Avatar src={n.actor.avatar_url} alt={n.actor.username} size="md" />
           </Link>
         ) : (
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
-            <BellIcon size={20} />
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <BellIcon size={18} />
           </div>
         )}
         <span
-          className={`absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-background ${badgeClass}`}
+          aria-hidden
+          className={`absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-full ring-2 ring-background ${badgeClass}`}
         >
-          <Badge size={11} filled />
+          <Badge size={10} filled strokeWidth={2.5} />
         </span>
       </div>
 
-      <div className="min-w-0 flex-1">
-        <Link href={href} onClick={handleRead} className="block">
-          <p className="text-sm leading-snug text-foreground">{message(n)}</p>
-          <p className="mt-0.5 text-xs text-subtle">
-            {formatRelative(n.created_at)}
+      <div className="min-w-0 flex-1 pt-0.5">
+        <Link href={href} onClick={handleRead} className="block rounded-[var(--radius-sm)]">
+          <p className="text-sm leading-snug text-muted-foreground">
+            <span className="font-semibold text-foreground">
+              {n.actor?.username ?? "Someone"}
+            </span>{" "}
+            <span className={n.read ? undefined : "text-foreground"}>{action(n)}</span>
+            <span className="text-subtle"> · </span>
+            <time dateTime={n.created_at} className="whitespace-nowrap tabular-nums text-subtle">
+              {formatRelative(n.created_at)}
+            </time>
           </p>
         </Link>
 
@@ -157,7 +168,8 @@ export function NotificationItem({ notification: n }: NotificationItemProps) {
           </div>
         )}
         {handled && (
-          <p className="mt-1.5 text-xs font-medium text-muted-foreground">
+          <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+            <CheckIcon size={13} />
             {handled === "accepted" ? "Joined" : "Declined"}
           </p>
         )}

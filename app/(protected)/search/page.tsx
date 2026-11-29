@@ -6,7 +6,7 @@ export default function SearchPage() {
   return (
     <div>
       <PageHeader title="Search" />
-      <div className="pt-4">
+      <div className="pt-3">
         <SearchView />
       </div>
     </div>

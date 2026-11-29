@@ -24,7 +24,7 @@ export function RichText({ text, className }: RichTextProps) {
             key={i}
             href={`/profile/${t.username}`}
             onClick={(e) => e.stopPropagation()}
-            className="font-semibold text-accent transition-opacity hover:opacity-70"
+            className="font-semibold text-foreground decoration-1 underline-offset-2 hover:underline"
           >
             @{t.username}
           </Link>

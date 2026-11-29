@@ -68,11 +68,11 @@ export default function CommunityGuidelines() {
       <Section title="Related">
         <P>
           These guidelines work alongside our{" "}
-          <Link href="/legal/terms" className="text-accent hover:opacity-70">
+          <Link href="/legal/terms" className="font-medium text-foreground underline decoration-border-strong underline-offset-[3px] transition-colors hover:decoration-foreground">
             Terms of Service
           </Link>{" "}
           and{" "}
-          <Link href="/legal/privacy" className="text-accent hover:opacity-70">
+          <Link href="/legal/privacy" className="font-medium text-foreground underline decoration-border-strong underline-offset-[3px] transition-colors hover:decoration-foreground">
             Privacy Policy
           </Link>
           .

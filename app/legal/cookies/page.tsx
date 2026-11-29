@@ -49,7 +49,7 @@ export default function CookieNotice() {
           You can clear or block cookies in your browser settings, but blocking
           essential cookies will prevent you from signing in. For more on how we
           handle data, see our{" "}
-          <Link href="/legal/privacy" className="text-accent hover:opacity-70">
+          <Link href="/legal/privacy" className="font-medium text-foreground underline decoration-border-strong underline-offset-[3px] transition-colors hover:decoration-foreground">
             Privacy Policy
           </Link>
           .

@@ -8,6 +8,7 @@ import { PostCard } from "@/components/post/post-card";
 import { Spinner } from "@/components/ui/spinner";
 import { CreateIcon, ImageIcon } from "@/components/ui/icon";
 import { FeedSkeleton } from "@/components/ui/skeleton";
+import { buttonClassName } from "@/components/ui/button";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { usePaginatedList } from "@/lib/hooks/use-paginated-list";
@@ -55,7 +56,7 @@ export function ProfileTabs({
       ) : tab === "posts" ? (
         posts.length === 0 ? (
           <EmptyState
-            icon={<CreateIcon size={24} />}
+            icon={<CreateIcon />}
             title={isOwnProfile ? "Share your first post" : "No posts yet"}
             description={
               isOwnProfile
@@ -64,11 +65,8 @@ export function ProfileTabs({
             }
           >
             {isOwnProfile && (
-              <Link
-                href="/compose"
-                className="text-sm font-semibold text-foreground hover:underline"
-              >
-                Create a post
+              <Link href="/compose" className={buttonClassName({ size: "sm" })}>
+                Write a post
               </Link>
             )}
           </EmptyState>
@@ -86,7 +84,7 @@ export function ProfileTabs({
             {!done && (
               <div
                 ref={sentinelRef}
-                className="flex items-center justify-center py-8 text-muted-foreground"
+                className="flex items-center justify-center py-8 text-subtle"
               >
                 {loading && <Spinner />}
               </div>
@@ -95,23 +93,23 @@ export function ProfileTabs({
         )
       ) : media.length === 0 ? (
         <EmptyState
-          icon={<ImageIcon size={24} />}
+          icon={<ImageIcon />}
           title="No media yet"
           description="Posts with photos will appear here."
         />
       ) : (
-        <div className="grid grid-cols-3 gap-1 pt-1">
+        <div className="grid grid-cols-3 gap-1 pt-4">
           {media.map((post) => (
             <Link
               key={post.id}
               href={`/post/${post.id}`}
-              className="group relative aspect-square overflow-hidden rounded-[var(--radius-sm)] bg-muted"
+              className="group relative aspect-square overflow-hidden rounded-[6px] bg-muted outline outline-1 -outline-offset-1 outline-foreground/[0.06]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={post.image_url ?? ""}
                 alt=""
-                className="h-full w-full object-cover transition-transform duration-300 ease-spring group-hover:scale-105"
+                className="h-full w-full object-cover transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.03] group-hover:opacity-90"
               />
             </Link>
           ))}

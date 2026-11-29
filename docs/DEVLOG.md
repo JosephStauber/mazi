@@ -17,6 +17,61 @@ The running memory of the project. **Every meaningful change gets an entry**, ne
 
 ## Entries
 
+## 2026-11-28 — Fixes from the project code review
+**By:** Claude (agent)
+**Summary:** A read-only review of the whole project by four subagents found no access-check bypasses. Fixed the six most important findings:
+- **Composer** (`post-composer.tsx`): `onSubmit` instead of `action`, because React 19 reset the form after a *failed* post, dropping the attached file while the preview stayed. Also a ref guard so Ctrl/Cmd+Enter can't double-post.
+- **Comments** (`comment-list.tsx`): the same ref guard for top-level comments and replies.
+- **Invite links** (`convex/communities.ts`, `invite-panel.tsx`): new links expire after 7 days (`createInviteLink` now returns `{ token, expiresAt }`), and a new moderator-only `revokeInviteLinks` turns off every live link, older never-expiring ones included. The dialog shows the expiry date and has "Turn off all invite links".
+- **Login keeps where you were going**: `proxy.ts` now adds `?next=<path>` when it bounces a signed-out visitor, and login/signup (including social and email-verification callbacks) go there afterwards. `lib/hooks/use-next-path.ts` only accepts same-origin paths. Invite links opened while logged out now work after login.
+- **Notification spam** (`convex/lib/notify.ts`): like and follow notifications are sent once per actor and target, using the new `notifications.by_actor_user_type_post` index.
+- **Invite-only privacy**: the new `canSeeMembers` in `access.ts` means `communities:members` returns nothing to non-members of invite-only communities, and `profiles:byUsername` hides a person's invite-only communities from viewers who aren't members (owners still see their own).
+**Changed:** `components/post/post-composer.tsx`, `components/comment/comment-list.tsx`, `components/community/invite-panel.tsx`, `convex/communities.ts`, `convex/profiles.ts`, `convex/lib/access.ts`, `convex/lib/notify.ts`, `convex/schema.ts` (new index only, so no migration), `proxy.ts`, `app/(auth)/login/page.tsx`, `app/(auth)/signup/page.tsx`, `lib/hooks/use-next-path.ts` (new).
+**Why:** The user asked for a whole-project code review, then for the top findings to be fixed.
+**Follow-ups:** The rest of the review is in `docs/TODO.md` under "Code-review follow-ups". Links created before today never expire on their own; "Turn off all invite links" covers them.
+
+## 2026-11-28 — Original palette + logo restored; public copy repositioned
+**By:** Claude (agent)
+**Summary:** After previewing the redesign below, the user asked to keep the original warm paper / ink / vermillion palette and the "mazi." wordmark, but to keep Inter. Restored the tokens (light + dark, no grain), the Fraunces wordmark (now the only Fraunces use, via `components/ui/logo.tsx`) and the original `icon.svg` / `apple-icon.png` / `favicon.ico`. Rewrote the public copy around "social media was meant to bring us closer": friends and family, data never shared or sold, no ads, small communities. The "chronological" pitch was dropped (D17). Added the time-back message: the hero now reads "catch up with your friends and family in five minutes, then get back to living your life", and a new landing section ("Catch up in five minutes. Then go live your life.") covers the feed that ends, nothing random to scroll past, and your time back. The funnel's time step and the metadata match. Copy updated in the landing page, metadata, `/reserve` metadata and funnel steps, signup, the `PRICING` plan copy, and the in-app home/communities empty states.
+**Changed:** `app/globals.css`, `app/layout.tsx`, `app/page.tsx`, `app/reserve/page.tsx`, `app/(auth)/signup/page.tsx`, `app/(protected)/home/page.tsx`, `app/(protected)/communities/page.tsx`, `app/error.tsx`, `app/not-found.tsx`, `components/ui/logo.tsx`, `components/auth/auth-shell.tsx`, `components/nav/desktop-nav.tsx`, `components/reserve/reserve-flow.tsx`, `lib/reserve/config.ts`, docs (`DESIGN.md`, `DECISIONS.md` D16 amended + D17, `ARCHITECTURE.md`, `CLAUDE.md`, `TODO.md`).
+**Why:** User feedback on the preview.
+**Follow-ups:** none new.
+
+## 2026-11-28 — Design audit + "Quiet" redesign of every screen
+**By:** Claude (agent)
+**Summary:** Audited every public and in-app screen for generic or AI-looking design (`docs/DESIGN.md` Part 1). The worst offenders were the italic accent word in headlines, serif chrome, paper grain, the eyebrow pills, springy motion everywhere, hand-drawn icons, and hand-rolled menus and modals. Replaced Editorial Ink with the "Quiet" system (Part 2; D16 supersedes D3): Inter, neutral tokens, ink pill buttons, and an accent kept for the logo, likes and unread state. Rebuilt the primitives on Radix, Motion, Sonner, Lucide and tailwind-merge, then restyled every screen:
+- **Landing**: a product preview, the principles, and a closing CTA.
+- **Legal**: a sidebar for switching documents.
+- **Auth**: a shared `AuthShell`, with provider marks on the social buttons.
+- **Reserve funnel**: a step counter, a Radix slider, and step transitions.
+- **Shell**: a sidebar with an account menu (profile, settings, appearance, log out) and a New post button, and a single mobile header with the bell.
+- **Feed and posts**: post card, composer (Radix community picker, ⌘/Ctrl+Enter to post), comments, notifications, search, and profile.
+- **Communities**: monogram avatars, a Manage menu, and an Invite dialog.
+- **Settings, admin, 404 and error pages.**
+
+New logo mark, favicon and Apple icon (reverted to the originals in the entry above).
+**Fixes found on the way:**
+- The base CSS rules (`* { border-color }`, the heading letter-spacing, `:focus-visible`) were unlayered, so they silently beat every Tailwind border-colour and tracking utility. They now live in `@layer base`.
+- `cn()` now merges Tailwind conflicts.
+- Avatar and monogram hues now use an FNV hash, so similar names no longer share a colour.
+- Settings dropped six switches that did nothing (the notification and privacy prefs only wrote unused localStorage keys) and gained a working Appearance control.
+- `Button` now defaults to `type="button"`.
+**Changed:**
+- Styles and layout: `app/globals.css`, `app/layout.tsx`, `app/page.tsx`, `app/legal/*`, `app/(auth)/*`, `app/(reserved)/*`, `app/(admin)/*`, most `app/(protected)/*`, and `app/not-found.tsx`, `error.tsx`, `icon.svg`, `apple-icon.png`, `favicon.ico`.
+- UI primitives: all of `components/ui/*`, including the new `dropdown-menu`, `select`, `switch`, `checkbox`, `tooltip`, `segmented-control` and `logo`.
+- Every component group under `components/`.
+- New: `components/providers/ui-providers.tsx`, `components/marketing/site-footer.tsx`, `components/legal/legal-nav.tsx`, `components/auth/auth-shell.tsx`, `components/community/community-avatar.tsx`, `components/reserve/copy-field.tsx`, `lib/utils/hue.ts`.
+- Rewritten: `lib/utils/cn.ts`.
+- Deleted: `components/nav/mobile-header.tsx`, `page-transition.tsx`, `components/settings/preference-toggle.tsx`.
+- Docs: `docs/DESIGN.md` (new), `DECISIONS.md` (D16), `ARCHITECTURE.md`, `CLAUDE.md`, `package.json` (5 dependencies added).
+**Why:** User request: the app should feel like a premium, production-ready product, not a generic vibe-coded project.
+**Verified:**
+- `tsc`, `eslint` (excluding `.claude/`) and `next build` pass.
+- Public pages, checked in the browser against the dev backend in light, dark and mobile, including the live username-availability check: landing, the reserve funnel steps 0–6, login, and legal.
+- Signed-in screens (home, menus and dialogs, notifications, communities, profile, settings, the account menu): checked only with mock data in a temporary route, now deleted, because no test account was created.
+- No schema or Convex changes, and no migration.
+**Follow-ups:** in `TODO.md`: a signed-in smoke test of the redesign, real notification preferences, an ESLint ignore for `.claude/`, and an OG image.
+
 ## 2026-10-24 — Vercel Web Analytics (cookieless, redacted)
 **By:** Claude (agent)
 **Summary:** The Vercel dashboard showed no traffic because `@vercel/analytics` was never installed. Added it, wrapped in `PrivateAnalytics`, whose `beforeSend` drops query strings/hashes (reset/invite tokens, search terms, referral codes) and collapses `/profile/*`, `/communities/*` (except `join`) and `/post/*` to route placeholders. Recorded as D15 (amends D4's analytics clause); disclosed in the privacy policy, cookie notice, and subprocessor list.

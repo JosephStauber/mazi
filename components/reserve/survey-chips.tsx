@@ -1,9 +1,10 @@
 "use client";
 
 import { cn } from "@/lib/utils/cn";
+import { CheckIcon } from "@/components/ui/icon";
 import { SURVEY_OPTIONS } from "@/lib/reserve/config";
 
-/** Multi-select "what bothers you about social media" chips. */
+/** Multi-select "what bothers you about social media" options. */
 export function SurveyChips({
   selected,
   onToggle,
@@ -12,7 +13,7 @@ export function SurveyChips({
   onToggle: (id: string) => void;
 }) {
   return (
-    <div className="grid gap-2.5 sm:grid-cols-2">
+    <div className="grid gap-2 sm:grid-cols-2">
       {SURVEY_OPTIONS.map((opt) => {
         const active = selected.includes(opt.id);
         return (
@@ -22,38 +23,26 @@ export function SurveyChips({
             aria-pressed={active}
             onClick={() => onToggle(opt.id)}
             className={cn(
-              "group flex items-start gap-3 rounded-[var(--radius-md)] border px-4 py-3 text-left transition-all duration-150 ease-spring active:scale-[0.98]",
+              "flex items-start gap-3 rounded-[var(--radius-md)] border px-3.5 py-3 text-left transition-[border-color,background-color,box-shadow] duration-150",
               active
-                ? "border-accent bg-accent-muted shadow-xs"
-                : "border-border bg-surface hover:border-border-strong"
+                ? "border-foreground bg-surface shadow-[0_0_0_1px_var(--foreground)]"
+                : "border-border bg-surface shadow-xs hover:border-border-strong"
             )}
           >
             <span
+              aria-hidden
               className={cn(
-                "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                "mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors",
                 active
-                  ? "border-accent bg-accent text-accent-foreground"
+                  ? "border-foreground bg-foreground text-background"
                   : "border-border-strong text-transparent"
               )}
-              aria-hidden
             >
-              <svg viewBox="0 0 20 20" fill="none" className="h-3 w-3">
-                <path
-                  d="M5 10.5l3.2 3.2L15 6"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <CheckIcon size={12} strokeWidth={3} />
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-semibold text-foreground">
-                {opt.label}
-              </span>
-              <span className="block text-xs text-muted-foreground">
-                {opt.blurb}
-              </span>
+              <span className="block text-sm font-medium text-foreground">{opt.label}</span>
+              <span className="mt-0.5 block text-[13px] text-muted-foreground">{opt.blurb}</span>
             </span>
           </button>
         );

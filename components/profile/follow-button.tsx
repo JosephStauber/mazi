@@ -49,7 +49,12 @@ export function FollowButton({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       loading={pending !== null}
-      className={cn(following && "min-w-[6rem]", className)}
+      aria-pressed={following}
+      className={cn(
+        "min-w-[5.5rem]",
+        following && "min-w-[6.5rem] hover:border-danger/40 hover:bg-danger/[0.06] hover:text-danger",
+        className
+      )}
     >
       {following ? (hovered ? "Unfollow" : "Following") : "Follow"}
     </Button>

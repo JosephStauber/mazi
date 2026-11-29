@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils/cn";
+import { hueFromString } from "@/lib/utils/hue";
 
 interface AvatarProps {
   src?: string | null;
@@ -10,25 +11,31 @@ interface AvatarProps {
 }
 
 const sizeMap = {
-  xs: { container: "h-7 w-7", text: "text-[11px]", px: 28 },
-  sm: { container: "h-9 w-9", text: "text-sm", px: 36 },
-  md: { container: "h-11 w-11", text: "text-base", px: 44 },
+  xs: { container: "h-6 w-6", text: "text-[10px]", px: 24 },
+  sm: { container: "h-9 w-9", text: "text-[13px]", px: 36 },
+  md: { container: "h-10 w-10", text: "text-sm", px: 40 },
   lg: { container: "h-20 w-20", text: "text-2xl", px: 80 },
-  xl: { container: "h-24 w-24", text: "text-3xl", px: 96 },
+  xl: { container: "h-[88px] w-[88px]", text: "text-3xl", px: 88 },
 };
 
-/** Deterministic neutral tint per username so fallbacks aren't all identical. */
-function tint(seed: string): string {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 360;
-  return `hsl(${h} 12% 46%)`;
-}
+/**
+ * Deterministic soft tint per username so fallbacks aren't all identical —
+ * low-chroma OKLCH so no hue shouts.
+ */
+const TINT =
+  "bg-[oklch(0.93_0.03_var(--av-h))] text-[oklch(0.42_0.06_var(--av-h))] " +
+  "dark:bg-[oklch(0.3_0.035_var(--av-h))] dark:text-[oklch(0.85_0.05_var(--av-h))]";
 
 export function Avatar({ src, alt, size = "md", className, ring }: AvatarProps) {
   const s = sizeMap[size];
-  const ringClass = ring
-    ? "ring-2 ring-background ring-offset-2 ring-offset-background"
-    : "";
+  const base = cn(
+    s.container,
+    "shrink-0 rounded-full",
+    // Hairline inner edge keeps photos crisp on any background.
+    "outline outline-1 -outline-offset-1 outline-foreground/[0.06]",
+    ring && "ring-2 ring-background",
+    className
+  );
 
   if (src) {
     return (
@@ -37,7 +44,7 @@ export function Avatar({ src, alt, size = "md", className, ring }: AvatarProps) 
         alt={alt}
         width={s.px}
         height={s.px}
-        className={cn(s.container, "shrink-0 rounded-full object-cover", ringClass, className)}
+        className={cn(base, "object-cover")}
       />
     );
   }
@@ -46,15 +53,12 @@ export function Avatar({ src, alt, size = "md", className, ring }: AvatarProps) 
 
   return (
     <div
+      role="img"
       aria-label={alt}
-      style={{ backgroundColor: tint(alt || "?") }}
-      className={cn(
-        s.container,
-        s.text,
-        "flex shrink-0 items-center justify-center rounded-full font-semibold text-white",
-        ringClass,
-        className
-      )}
+      style={{ "--av-h": hueFromString(alt || "?") } as React.CSSProperties}
+      // Tint classes are appended outside cn(): tailwind-merge can't tell an
+      // arbitrary oklch() text colour from a font size and would drop one.
+      className={`${cn(base, s.text, "flex items-center justify-center font-semibold")} ${TINT}`}
     >
       {initial}
     </div>

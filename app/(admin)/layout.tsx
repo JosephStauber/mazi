@@ -2,6 +2,9 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { api } from "@/convex/_generated/api";
 import { fetchAuthQuery } from "@/lib/auth-server";
+import { Wordmark } from "@/components/ui/logo";
+import { Badge } from "@/components/ui/badge";
+import { buttonClassName } from "@/components/ui/button";
 
 /**
  * Admin-only area (reservation dashboard). Auth is required, and the admin
@@ -18,24 +21,19 @@ export default async function AdminLayout({
   if (!(await fetchAuthQuery(api.admin.amIAdmin))) notFound();
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <header className="border-b border-border">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
-          <Link href="/home" className="brand text-xl">
-            mazi<span className="brand-dot">.</span>
-            <span className="ml-2 align-middle text-xs font-normal not-italic text-muted-foreground">
-              admin
-            </span>
+    <div className="min-h-dvh bg-surface-2 text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-8">
+          <Link href="/home" aria-label="Mazi" className="flex items-center gap-2.5">
+            <Wordmark size="sm" />
+            <Badge variant="outline">Admin</Badge>
           </Link>
-          <Link
-            href="/home"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            ← Back to app
+          <Link href="/home" className={buttonClassName({ variant: "ghost", size: "sm" })}>
+            Back to app
           </Link>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl px-5 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">{children}</main>
     </div>
   );
 }

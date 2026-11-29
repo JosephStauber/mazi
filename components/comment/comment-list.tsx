@@ -13,7 +13,10 @@ import { RichText } from "@/components/ui/rich-text";
 import { MentionTextarea } from "@/components/ui/mention-textarea";
 import { useToast } from "@/components/ui/toast";
 import { CommentIcon, MoreIcon, EditIcon, TrashIcon } from "@/components/ui/icon";
-import { Spinner } from "@/components/ui/spinner";
+import { RowSkeleton } from "@/components/ui/skeleton";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/dropdown-menu";
+import { fieldClassName } from "@/components/ui/input";
+import { cn } from "@/lib/utils/cn";
 import type { CommentWithAuthor, Profile } from "@/lib/types/database";
 import { usePaginatedList } from "@/lib/hooks/use-paginated-list";
 import { formatRelative } from "@/lib/utils/date";
@@ -57,6 +60,7 @@ export function CommentList({
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const submittingRef = useRef(false);
 
   const { roots, repliesByRoot } = useMemo(() => {
     const byId = new Map(comments.map((c) => [c.id, c]));
@@ -88,7 +92,9 @@ export function CommentList({
 
   async function submitTopLevel() {
     const content = value.trim();
-    if (!content) return;
+    // Ref guard: Ctrl/Cmd+Enter can fire again before React re-renders.
+    if (!content || submittingRef.current) return;
+    submittingRef.current = true;
     setLoading(true);
     setValue("");
     if (taRef.current) taRef.current.style.height = "auto";
@@ -98,6 +104,7 @@ export function CommentList({
       setValue(content);
       toast(errorMessage(e), "error");
     } finally {
+      submittingRef.current = false;
       setLoading(false);
     }
   }
@@ -124,47 +131,47 @@ export function CommentList({
   }
 
   return (
-    <div>
-      <div className="border-t border-border" />
-
+    <section aria-label="Comments" className="border-t border-border">
       <form
         action={submitTopLevel}
-        className="flex items-end gap-2.5 border-b border-border py-4"
+        className="flex items-start gap-3 border-b border-border py-4"
       >
         <Avatar src={currentUser.avatar_url} alt={currentUser.username} size="sm" />
-        <MentionTextarea
-          ref={taRef}
-          value={value}
-          onChange={(v) => {
-            setValue(v.slice(0, 1000));
-            grow();
-          }}
-          onInput={grow}
-          onKeyDown={(e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-              e.preventDefault();
-              submitTopLevel();
-            }
-          }}
-          placeholder="Add a comment..."
-          rows={1}
-          maxLength={1000}
-          className="min-h-9 flex-1 resize-none bg-transparent py-1.5 text-[15px] leading-relaxed text-foreground placeholder:text-subtle focus:outline-none"
-        />
-        <Button type="submit" size="sm" loading={loading} disabled={!value.trim()}>
-          Post
-        </Button>
+        <div className="flex min-w-0 flex-1 items-end gap-2 rounded-[var(--radius-lg)] border border-border bg-surface py-1 pl-3 pr-1 shadow-xs transition-[border-color,box-shadow] focus-within:border-border-strong focus-within:shadow-sm">
+          <div className="min-w-0 flex-1">
+            <MentionTextarea
+              ref={taRef}
+              value={value}
+              onChange={(v) => {
+                setValue(v.slice(0, 1000));
+                grow();
+              }}
+              onInput={grow}
+              onKeyDown={(e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                  e.preventDefault();
+                  submitTopLevel();
+                }
+              }}
+              placeholder="Add a comment"
+              rows={1}
+              maxLength={1000}
+              className="block min-h-8 w-full resize-none bg-transparent py-1 text-[15px] leading-relaxed text-foreground placeholder:text-subtle focus:outline-none"
+            />
+          </div>
+          <Button type="submit" size="sm" loading={loading} disabled={!value.trim()}>
+            Reply
+          </Button>
+        </div>
       </form>
 
       {list.firstLoad ? (
-        <div className="flex justify-center py-10 text-muted-foreground">
-          <Spinner />
-        </div>
+        <RowSkeleton count={3} />
       ) : roots.length === 0 ? (
         <EmptyState
-          icon={<CommentIcon size={24} />}
+          icon={<CommentIcon />}
           title="No comments yet"
-          description="Be the first to share what you think."
+          description="Start the conversation."
         />
       ) : (
         <ul className="divide-y divide-border">
@@ -184,18 +191,18 @@ export function CommentList({
       )}
 
       {!list.firstLoad && !list.done && (
-        <div className="flex justify-center py-4">
+        <div className="flex justify-center border-t border-border py-4">
           <Button
             variant="ghost"
             size="sm"
             loading={list.loading}
             onClick={list.loadMore}
           >
-            Load more comments
+            Show more comments
           </Button>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -218,6 +225,7 @@ function CommentThread({
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const replyRef = useRef<HTMLTextAreaElement>(null);
+  const sendingRef = useRef(false);
 
   function openReply(username: string) {
     setDraft(username === currentUser.username ? "" : `@${username} `);
@@ -234,9 +242,12 @@ function CommentThread({
 
   async function sendReply() {
     const content = draft.trim();
-    if (!content) return;
+    // Ref guard: Ctrl/Cmd+Enter can fire again before React re-renders.
+    if (!content || sendingRef.current) return;
+    sendingRef.current = true;
     setSending(true);
     const ok = await onReply(root.id, content);
+    sendingRef.current = false;
     setSending(false);
     if (ok) {
       setDraft("");
@@ -255,7 +266,7 @@ function CommentThread({
       />
 
       {(replies.length > 0 || replyOpen) && (
-        <div className="ml-11 space-y-1 border-l border-border pl-3">
+        <div className="ml-[18px] border-l border-border pl-[30px]">
           {replies.map((reply) => (
             <CommentRow
               key={reply.id}
@@ -269,12 +280,14 @@ function CommentThread({
           ))}
 
           {replyOpen && (
-            <div className="flex items-end gap-2 py-2">
+            <div className="mb-3 flex items-end gap-2 rounded-[var(--radius-lg)] border border-border bg-surface py-1 pl-2 pr-1 shadow-xs focus-within:border-border-strong">
               <Avatar
                 src={currentUser.avatar_url}
                 alt={currentUser.username}
                 size="xs"
+                className="mb-1.5"
               />
+              <div className="min-w-0 flex-1">
               <MentionTextarea
                 ref={replyRef}
                 value={draft}
@@ -286,12 +299,13 @@ function CommentThread({
                   }
                   if (e.key === "Escape") setReplyOpen(false);
                 }}
-                placeholder="Write a reply..."
+                placeholder="Write a reply"
                 rows={1}
                 maxLength={1000}
                 autoFocus
-                className="min-h-8 flex-1 resize-none bg-transparent py-1 text-sm leading-relaxed text-foreground placeholder:text-subtle focus:outline-none"
+                className="block min-h-8 w-full resize-none bg-transparent py-1 text-sm leading-relaxed text-foreground placeholder:text-subtle focus:outline-none"
               />
+              </div>
               <Button
                 size="sm"
                 variant="ghost"
@@ -333,7 +347,6 @@ function CommentRow({
 }) {
   const { toast } = useToast();
   const editComment = useMutation(api.comments.edit);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(comment.content);
   const [saving, setSaving] = useState(false);
@@ -353,69 +366,58 @@ function CommentRow({
   }
 
   const avatarSize = compact ? "xs" : "sm";
+  const profileHref = `/profile/${comment.author.username}`;
 
   return (
-    <div className="group flex gap-2.5 py-3">
-      <Link href={`/profile/${comment.author.username}`} className="shrink-0">
+    <div className="group flex gap-3 py-3">
+      <Link href={profileHref} className="shrink-0" aria-label={comment.author.username}>
         <Avatar
           src={comment.author.avatar_url}
           alt={comment.author.username}
           size={avatarSize}
+          className={compact ? "mt-0.5" : undefined}
         />
       </Link>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
+        <div className="flex h-6 items-center gap-1.5">
           <Link
-            href={`/profile/${comment.author.username}`}
-            className="text-sm font-semibold text-foreground hover:underline"
+            href={profileHref}
+            className="truncate text-sm font-semibold text-foreground hover:underline hover:decoration-1 hover:underline-offset-2"
           >
             {comment.author.username}
           </Link>
-          <span className="text-xs text-subtle">
+          <span aria-hidden className="text-[13px] text-subtle">·</span>
+          <time dateTime={comment.created_at} className="shrink-0 text-[13px] tabular-nums text-subtle">
             {formatRelative(comment.created_at)}
-          </span>
+          </time>
           {(canDelete || canEdit) && !editing && (
-            <div className="relative ml-auto">
-              <IconButton
-                label="Comment options"
-                size="sm"
-                onClick={() => setMenuOpen((o) => !o)}
-                className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 data-[open=true]:opacity-100"
-                data-open={menuOpen}
-              >
-                <MoreIcon size={18} />
-              </IconButton>
-              {menuOpen && (
-                <div
-                  className="absolute right-0 top-full z-30 mt-1 min-w-[9rem] origin-top-right animate-scale-in overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface py-1 shadow-lg"
-                  role="menu"
+            <Menu>
+              <MenuTrigger asChild>
+                <IconButton
+                  label="Comment options"
+                  size="sm"
+                  className="-my-1 -mr-1.5 ml-auto text-subtle opacity-100 transition-opacity focus-visible:opacity-100 data-[state=open]:opacity-100 md:opacity-0 md:group-hover:opacity-100"
                 >
-                  {canEdit && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        setEditing(true);
-                        setDraft(comment.content);
-                      }}
-                      className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-foreground hover:bg-muted"
-                    >
-                      <EditIcon size={16} /> Edit
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onDelete();
+                  <MoreIcon size={17} />
+                </IconButton>
+              </MenuTrigger>
+              <MenuContent className="min-w-[10rem]">
+                {canEdit && (
+                  <MenuItem
+                    icon={<EditIcon size={16} />}
+                    onSelect={() => {
+                      setEditing(true);
+                      setDraft(comment.content);
                     }}
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-danger hover:bg-muted"
                   >
-                    <TrashIcon size={16} /> Delete
-                  </button>
-                </div>
-              )}
-            </div>
+                    Edit
+                  </MenuItem>
+                )}
+                <MenuItem destructive icon={<TrashIcon size={16} />} onSelect={onDelete}>
+                  Delete
+                </MenuItem>
+              </MenuContent>
+            </Menu>
           )}
         </div>
 
@@ -427,7 +429,7 @@ function CommentRow({
               maxLength={1000}
               onChange={(v) => setDraft(v)}
               rows={2}
-              className="w-full resize-none rounded-[var(--radius-md)] border border-border bg-surface px-3 py-2 text-sm leading-relaxed text-foreground focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/5"
+              className={cn(fieldClassName, "resize-none px-3 py-2 text-sm leading-relaxed")}
             />
             <div className="flex justify-end gap-2">
               <Button size="sm" variant="ghost" onClick={() => setEditing(false)} disabled={saving}>
@@ -442,12 +444,12 @@ function CommentRow({
           <>
             <RichText
               text={comment.content}
-              className="mt-0.5 text-[15px] leading-relaxed"
+              className="mt-0.5 text-[15px] leading-[1.55]"
             />
             <button
               type="button"
               onClick={onReply}
-              className="mt-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+              className="-ml-1.5 mt-1 h-7 rounded-full px-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               Reply
             </button>

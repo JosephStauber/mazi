@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
+import { motion } from "motion/react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
-import { Modal } from "@/components/ui/modal";
+import { Modal, ModalActions } from "@/components/ui/modal";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/dropdown-menu";
+import { fieldClassName } from "@/components/ui/input";
 import { RichText } from "@/components/ui/rich-text";
 import { useToast } from "@/components/ui/toast";
 import {
@@ -46,7 +49,6 @@ function PostCardImpl({ post, currentUserId, canModerate }: PostCardProps) {
     optimisticLike === null || optimisticLike === post.liked_by_user
       ? post.likes_count
       : post.likes_count + (optimisticLike ? 1 : -1);
-  const [likeAnim, setLikeAnim] = useState(false);
   const [burst, setBurst] = useState(false);
 
   const content = post.content;
@@ -54,31 +56,16 @@ function PostCardImpl({ post, currentUserId, canModerate }: PostCardProps) {
   const [editValue, setEditValue] = useState(post.content);
   const [savingEdit, setSavingEdit] = useState(false);
 
-  const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
-  const menuRef = useRef<HTMLDivElement>(null);
   const lastTap = useRef(0);
 
   const isOwner = post.author_id === currentUserId;
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    function onDown(e: PointerEvent) {
-      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
-    }
-    document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
-  }, [menuOpen]);
-
   function applyLike(next: boolean) {
     setOptimisticLike(next);
-    if (next) {
-      setLikeAnim(true);
-      setTimeout(() => setLikeAnim(false), 420);
-    }
     toggleLike({ postId })
       .catch(() => toast("Couldn't update like", "error"))
       .finally(() => setOptimisticLike(null));
@@ -161,92 +148,81 @@ function PostCardImpl({ post, currentUserId, canModerate }: PostCardProps) {
 
   if (deleted) return null;
 
-  return (
-    <article className="px-4 py-4 transition-colors sm:px-5 [contain-intrinsic-size:auto_320px] [content-visibility:auto]">
-      <div className="flex items-center gap-3">
-        <Link href={`/profile/${post.author.username}`} className="shrink-0">
-          <Avatar src={post.author.avatar_url} alt={post.author.username} size="sm" />
-        </Link>
-        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5">
-          <Link
-            href={`/profile/${post.author.username}`}
-            className="text-[15px] font-semibold text-foreground hover:underline"
-          >
-            {post.author.username}
-          </Link>
-          {post.community && (
-            <Link
-              href={`/communities/${post.community.slug}`}
-              className="text-xs text-muted-foreground hover:text-foreground"
-            >
-              in {post.community.name}
-            </Link>
-          )}
-          <Link
-            href={`/post/${post.id}`}
-            className="text-xs text-subtle hover:text-foreground"
-          >
-            · {formatRelative(post.created_at)}
-          </Link>
-        </div>
+  const profileHref = `/profile/${post.author.username}`;
 
-        {(isOwner || canModerate) && (
-          <div className="relative shrink-0" ref={menuRef}>
-            <IconButton
-              label="Post options"
-              size="sm"
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((o) => !o)}
-              className="text-muted-foreground"
+  return (
+    <article className="flex gap-3 py-4 [contain-intrinsic-size:auto_240px] [content-visibility:auto]">
+      <Link href={profileHref} className="shrink-0" aria-label={post.author.username}>
+        <Avatar src={post.author.avatar_url} alt={post.author.username} size="sm" />
+      </Link>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex h-6 items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-baseline gap-1.5 leading-tight">
+            <Link
+              href={profileHref}
+              className="min-w-0 shrink truncate text-[15px] font-semibold text-foreground hover:underline hover:decoration-1 hover:underline-offset-2"
             >
-              <MoreIcon size={20} />
-            </IconButton>
-            {menuOpen && (
-              <div
-                role="menu"
-                className="absolute right-0 top-full z-30 mt-1 min-w-[11rem] origin-top-right animate-scale-in overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface py-1 shadow-lg"
+              {post.author.username}
+            </Link>
+            {post.community && (
+              <Link
+                href={`/communities/${post.community.slug}`}
+                className="min-w-0 shrink-[2] truncate text-[13px] text-muted-foreground transition-colors hover:text-foreground"
               >
+                <span className="text-subtle">in </span>
+                {post.community.name}
+              </Link>
+            )}
+            <span aria-hidden className="text-[13px] text-subtle">·</span>
+            <Link
+              href={`/post/${post.id}`}
+              className="shrink-0 text-[13px] tabular-nums text-subtle transition-colors hover:text-muted-foreground"
+            >
+              <time dateTime={post.created_at}>{formatRelative(post.created_at)}</time>
+            </Link>
+          </div>
+
+          {(isOwner || canModerate) && (
+            <Menu>
+              <MenuTrigger asChild>
+                <IconButton label="Post options" size="sm" className="-my-1 -mr-1.5 text-subtle">
+                  <MoreIcon size={18} />
+                </IconButton>
+              </MenuTrigger>
+              <MenuContent>
                 {isOwner && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuOpen(false);
+                  <MenuItem
+                    icon={<EditIcon size={16} />}
+                    onSelect={() => {
                       setEditing(true);
                       setEditValue(content);
                     }}
-                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-foreground transition-colors hover:bg-muted"
                   >
-                    <EditIcon size={17} /> Edit post
-                  </button>
+                    Edit post
+                  </MenuItem>
                 )}
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setConfirmOpen(true);
-                  }}
-                  className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-danger transition-colors hover:bg-muted"
+                <MenuItem
+                  destructive
+                  icon={<TrashIcon size={16} />}
+                  onSelect={() => setConfirmOpen(true)}
                 >
-                  <TrashIcon size={17} /> Delete post
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+                  Delete post
+                </MenuItem>
+              </MenuContent>
+            </Menu>
+          )}
+        </div>
 
-      <div className="mt-2.5 pl-0 sm:pl-[3.25rem]">
         {editing ? (
-          <div className="space-y-2.5">
+          <div className="mt-1 space-y-2.5">
             <textarea
               autoFocus
               value={editValue}
               maxLength={2000}
               onChange={(e) => setEditValue(e.target.value)}
-              className="w-full resize-none rounded-[var(--radius-md)] border border-border bg-surface px-3.5 py-2.5 text-[15px] leading-relaxed text-foreground focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/5"
+              aria-label="Edit post"
+              className={cn(fieldClassName, "resize-none px-3 py-2.5 leading-relaxed")}
               rows={3}
             />
             <div className="flex justify-end gap-2">
@@ -265,7 +241,7 @@ function PostCardImpl({ post, currentUserId, canModerate }: PostCardProps) {
           </div>
         ) : (
           content && (
-            <RichText text={content} className="text-[15px] leading-relaxed" />
+            <RichText text={content} className="mt-1 text-[15px] leading-[1.55]" />
           )
         )}
 
@@ -273,8 +249,8 @@ function PostCardImpl({ post, currentUserId, canModerate }: PostCardProps) {
           <button
             type="button"
             onClick={handleImageActivate}
-            aria-label={liked ? "Post liked" : "Like post"}
-            className="relative mt-3 block max-h-[640px] w-full cursor-pointer overflow-hidden rounded-[var(--radius-md)] border border-border bg-muted"
+            aria-label={liked ? "Post liked" : "Double-tap to like"}
+            className="relative mt-3 block max-h-[560px] w-full cursor-pointer overflow-hidden rounded-[var(--radius-lg)] border border-border bg-muted"
           >
             <Image
               src={post.image_url}
@@ -289,58 +265,53 @@ function PostCardImpl({ post, currentUserId, canModerate }: PostCardProps) {
             {burst && (
               <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
                 <span className="animate-heart-burst text-white drop-shadow-lg">
-                  <HeartIcon filled size={96} />
+                  <HeartIcon filled size={84} />
                 </span>
               </span>
             )}
           </button>
         )}
 
-        <div className="mt-3 flex items-center gap-1 text-muted-foreground">
+        <div className="-ml-2 mt-2 flex items-center gap-1 text-muted-foreground">
           <button
             type="button"
             onClick={handleLike}
             aria-label={liked ? "Unlike" : "Like"}
+            aria-pressed={liked}
             className={cn(
-              "flex items-center gap-1.5 rounded-full py-1 pr-2.5 text-sm transition-colors",
-              liked ? "text-danger" : "hover:text-foreground"
+              "flex h-8 items-center gap-1 rounded-full pl-2 pr-2.5 text-[13px] tabular-nums transition-colors",
+              liked ? "text-accent" : "hover:text-foreground"
             )}
           >
-            <span
-              className={cn(
-                "flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-muted",
-                likeAnim && "animate-like-pop"
-              )}
+            <motion.span
+              initial={false}
+              animate={liked ? { scale: [1, 1.3, 0.92, 1] } : { scale: 1 }}
+              transition={{ duration: 0.38, ease: "easeOut" }}
+              className="flex"
             >
-              <HeartIcon filled={liked} size={22} />
-            </span>
-            {likesCount > 0 && (
-              <span className="tabular-nums font-medium">{likesCount}</span>
-            )}
+              <HeartIcon filled={liked} size={18} />
+            </motion.span>
+            <span className={cn("min-w-[1ch]", likesCount === 0 && "invisible")}>{likesCount}</span>
           </button>
 
           <Link
             href={`/post/${post.id}`}
-            aria-label="Comment"
-            className="flex items-center gap-1.5 rounded-full py-1 pr-2.5 text-sm transition-colors hover:text-foreground"
+            aria-label={`Comments (${post.comments_count})`}
+            className="flex h-8 items-center gap-1 rounded-full pl-2 pr-2.5 text-[13px] tabular-nums transition-colors hover:text-foreground"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-muted">
-              <CommentIcon size={21} />
+            <CommentIcon size={18} />
+            <span className={cn("min-w-[1ch]", post.comments_count === 0 && "invisible")}>
+              {post.comments_count}
             </span>
-            {post.comments_count > 0 && (
-              <span className="tabular-nums font-medium">
-                {post.comments_count}
-              </span>
-            )}
           </Link>
 
           <IconButton
             label="Share post"
-            size="md"
+            size="sm"
             onClick={handleShare}
-            className="text-muted-foreground hover:text-foreground"
+            className="ml-auto text-muted-foreground"
           >
-            <ShareIcon size={20} />
+            <ShareIcon size={17} />
           </IconButton>
         </div>
       </div>
@@ -348,12 +319,13 @@ function PostCardImpl({ post, currentUserId, canModerate }: PostCardProps) {
       <Modal
         open={confirmOpen}
         onClose={() => !deleting && setConfirmOpen(false)}
-        title="Delete post?"
-        description="This can't be undone. The post and its comments will be permanently removed."
+        title="Delete this post?"
+        description="The post and its comments will be permanently removed. This can't be undone."
+        hideClose
       >
-        <div className="mt-5 flex justify-end gap-2">
+        <ModalActions>
           <Button
-            variant="ghost"
+            variant="outline"
             onClick={() => setConfirmOpen(false)}
             disabled={deleting}
           >
@@ -362,7 +334,7 @@ function PostCardImpl({ post, currentUserId, canModerate }: PostCardProps) {
           <Button variant="danger" loading={deleting} onClick={confirmDelete}>
             Delete
           </Button>
-        </div>
+        </ModalActions>
       </Modal>
     </article>
   );

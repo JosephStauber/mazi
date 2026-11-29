@@ -19,7 +19,7 @@ Format: `### D<n> — Title` · **Date** · **Status** (Active / Superseded by D
 **Implications:** Never edit an already-applied migration to change behavior — add a new one. Always tell the user when a migration needs applying. Agents can't self-verify DB changes; rely on the user to apply + spot-check.
 
 ### D3 — "Editorial Ink" visual identity
-**Date:** 2026-06-01 · **Status:** Active (supersedes the original black-and-white minimalist aesthetic)
+**Date:** 2026-06-01 · **Status:** Superseded by D16 (2026-11-28)
 **Decision:** Warm paper background, ink text, single vermillion accent, Fraunces + Hanken Grotesk, faint grain. Driven entirely by CSS-variable tokens in `app/globals.css`.
 **Why:** The stark B&W look read as generic/"the same"; the user chose to push bolder into a distinctive editorial identity.
 **Implications:** Style via tokens, never hard-coded hex. `README.md` / `PROJECT_OUTLINE.txt` still describe B&W/Geist — stale, pending reconciliation.
@@ -96,3 +96,14 @@ Format: `### D<n> — Title` · **Date** · **Status** (Active / Superseded by D
 **Why:** The user wanted basic traffic numbers for the deployed site; this is the most privacy-respecting option on the existing host and needs no consent banner.
 **Implications:** D4 still bans ads, ranking, and trackers. Don't add custom events, user ids, or other analytics/session-replay tools without a new decision. New dynamic routes that put a person or content id in the path must be added to the redaction list. Vercel is disclosed as a subprocessor in `lib/legal/config.ts`.
 
+### D16 — "Quiet" design system replaces Editorial Ink's styling; palette and logo kept
+**Date:** 2026-11-28 · **Status:** Active · **Supersedes:** D3 (except its palette and wordmark, which carry over)
+**Decision:** Keep Editorial Ink's warm paper / ink / vermillion palette and the Fraunces "mazi." wordmark, and change everything else. Inter (with optical sizes) for all UI text; Fraunces appears in the wordmark only. Ink primary buttons, pill-shaped. The vermillion accent is used only for the logo dot, likes and unread state. No serif headings, no italic-accent headline words, no paper grain, no route transitions. Menus, dialogs, selects, switches, tooltips, checkboxes and sliders come from Radix; motion from `motion`; toasts from Sonner; icons from Lucide. All are wrapped in `components/ui/`. Spec in `docs/DESIGN.md`.
+**Why:** The user felt Editorial Ink read as generic AI-generated design (the serif-plus-italic-accent headline, grain, the eyebrow pill, springy motion everywhere) and wanted a premium, production-ready feel. After previewing a neutral-grey version, they asked to keep the original colours and logo but preferred Inter. Hand-rolled menus and modals also had real accessibility gaps (no focus trap, no keyboard navigation).
+**Implications:** New UI uses the `components/ui/` primitives and tokens, and follows the rules of thumb in `DESIGN.md`. Five runtime dependencies were added (`radix-ui`, `motion`, `sonner`, `lucide-react`, `tailwind-merge`). Controls must be functional: placeholder settings are not shipped.
+
+### D17 — Public positioning: closer to friends and family, not "chronological"
+**Date:** 2026-11-28 · **Status:** Active
+**Decision:** The public site and funnel lead with "social media was meant to bring us closer together, not further apart" and "catch up with your friends and family in five minutes, then get back to living your life". The supporting points are: time back (the feed holds only your people's posts, so it ends; nothing random to scroll past), your friends and family (not strangers), your data never shared or sold, no ads, and small communities. "Chronological" is no longer a headline value prop.
+**Why:** The user felt the chronological framing didn't add much value for people deciding whether to join.
+**Implications:** The feed's behaviour is unchanged. D4's no-ranking rule still stands; it's just not the pitch. Keep new marketing copy on these four points, and keep claims accurate (Vercel Web Analytics exists per D15, so don't say "no tracking of any kind").

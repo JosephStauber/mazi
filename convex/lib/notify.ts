@@ -13,6 +13,18 @@ type NotificationInput = Omit<Doc<"notifications">, "_id" | "_creationTime" | "r
  */
 export async function notify(ctx: MutationCtx, n: NotificationInput) {
   if (n.actorId && n.actorId === n.userId) return;
+  // Likes and follows can be toggled. Notify once per actor/target so
+  // like → unlike → like (or a script doing it 1,000 times) doesn't spam.
+  if ((n.type === "like" || n.type === "follow") && n.actorId) {
+    const actorId = n.actorId;
+    const existing = await ctx.db
+      .query("notifications")
+      .withIndex("by_actor_user_type_post", (q) =>
+        q.eq("actorId", actorId).eq("userId", n.userId).eq("type", n.type).eq("postId", n.postId)
+      )
+      .first();
+    if (existing) return;
+  }
   await ctx.db.insert("notifications", { ...n, read: false });
 }
 

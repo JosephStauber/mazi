@@ -23,7 +23,7 @@ export default function PostDetailPage() {
         <PostSkeleton />
       ) : data === null ? (
         <EmptyState
-          icon={<CommentIcon size={24} />}
+          icon={<CommentIcon />}
           title="Post not found"
           description="It may have been deleted, or you don't have access to it."
         />

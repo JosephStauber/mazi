@@ -6,9 +6,13 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Avatar } from "@/components/ui/avatar";
 import { Tabs } from "@/components/ui/tabs";
-import { Spinner } from "@/components/ui/spinner";
+import { RowSkeleton } from "@/components/ui/skeleton";
+import { fieldClassName } from "@/components/ui/input";
+import { LockIcon } from "@/components/ui/icon";
+import { cn } from "@/lib/utils/cn";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SearchIcon, CommunitiesIcon, CloseIcon } from "@/components/ui/icon";
+import { SearchIcon, CloseIcon } from "@/components/ui/icon";
+import { CommunityAvatar } from "@/components/community/community-avatar";
 
 type Tab = "all" | "people" | "communities";
 
@@ -39,16 +43,21 @@ export function SearchView() {
   return (
     <div>
       <div className="relative">
-        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-subtle">
-          <SearchIcon size={18} />
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle">
+          <SearchIcon size={17} />
         </span>
         <input
           ref={inputRef}
+          type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search people and communities"
+          aria-label="Search people and communities"
           autoFocus
-          className="h-11 w-full rounded-full border border-border bg-muted/40 pl-11 pr-10 text-[15px] text-foreground placeholder:text-subtle transition-colors focus:border-foreground focus:bg-background focus:outline-none focus:ring-4 focus:ring-foreground/5"
+          className={cn(
+            fieldClassName,
+            "h-10 bg-surface-2 pl-9 pr-10 [&::-webkit-search-cancel-button]:hidden"
+          )}
         />
         {query && (
           <button
@@ -58,15 +67,15 @@ export function SearchView() {
               inputRef.current?.focus();
             }}
             aria-label="Clear search"
-            className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-border hover:text-foreground"
           >
-            <CloseIcon size={16} />
+            <CloseIcon size={13} strokeWidth={2.25} />
           </button>
         )}
       </div>
 
       {searched && (
-        <div className="mt-4">
+        <div className="mt-3">
           <Tabs
             activeValue={tab}
             onChange={(v) => setTab(v as Tab)}
@@ -84,78 +93,72 @@ export function SearchView() {
       )}
 
       {loading && !searched && (
-        <div className="flex justify-center py-16">
-          <Spinner />
+        <div className="pt-2">
+          <RowSkeleton count={4} />
         </div>
       )}
 
       {noResults && (
         <EmptyState
-          icon={<SearchIcon size={24} />}
+          icon={<SearchIcon />}
           title="No results"
-          description={`Nothing matched "${query.trim()}". Try a different search.`}
+          description={`Nothing matched “${query.trim()}”. Check the spelling or try a shorter search.`}
         />
       )}
 
       {!searched && !loading && (
         <EmptyState
-          icon={<SearchIcon size={24} />}
-          title="Search Mazi"
-          description="Find people to follow and communities to join."
+          icon={<SearchIcon />}
+          title="Find people and communities"
+          description="Search by username or community name. Type at least two characters."
         />
       )}
 
       {searched && !noResults && (
-        <div className="mt-2 divide-y divide-border">
+        <ul className="divide-y divide-border">
           {showPeople &&
             users.map((user) => (
-              <Link
-                key={user.id}
-                href={`/profile/${user.username}`}
-                className="flex items-center gap-3 py-3.5 transition-colors hover:bg-muted/40"
-              >
-                <Avatar src={user.avatar_url} alt={user.username} size="md" />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-foreground">
-                    {user.username}
-                  </p>
-                  {user.bio && (
-                    <p className="truncate text-sm text-muted-foreground">
-                      {user.bio}
+              <li key={user.id}>
+                <Link
+                  href={`/profile/${user.username}`}
+                  className="-mx-2 flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-3 transition-colors hover:bg-muted/60"
+                >
+                  <Avatar src={user.avatar_url} alt={user.username} size="md" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-foreground">
+                      {user.username}
                     </p>
-                  )}
-                </div>
-              </Link>
+                    <p className="truncate text-[13px] text-muted-foreground">
+                      {user.bio || `@${user.username}`}
+                    </p>
+                  </div>
+                </Link>
+              </li>
             ))}
 
           {showCommunities &&
             communities.map((community) => (
-              <Link
-                key={community.id}
-                href={`/communities/${community.slug}`}
-                className="flex items-center gap-3 py-3.5 transition-colors hover:bg-muted/40"
-              >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-muted text-muted-foreground">
-                  <CommunitiesIcon size={20} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-foreground">
-                    {community.name}
-                  </p>
-                  {community.description && (
-                    <p className="truncate text-sm text-muted-foreground">
-                      {community.description}
+              <li key={community.id}>
+                <Link
+                  href={`/communities/${community.slug}`}
+                  className="-mx-2 flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-3 transition-colors hover:bg-muted/60"
+                >
+                  <CommunityAvatar name={community.name} />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-foreground">
+                      {community.name}
+                      {community.privacy_type === "invite_only" && (
+                        <LockIcon size={12} className="shrink-0 text-subtle" aria-label="Invite only" />
+                      )}
                     </p>
-                  )}
-                </div>
-                <span className="shrink-0 text-xs text-subtle">
-                  {community.privacy_type === "invite_only"
-                    ? "Invite only"
-                    : "Public"}
-                </span>
-              </Link>
+                    <p className="truncate text-[13px] text-muted-foreground">
+                      {community.description || "Community"}
+                    </p>
+                  </div>
+                </Link>
+              </li>
             ))}
-        </div>
+        </ul>
       )}
     </div>
   );

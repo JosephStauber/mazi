@@ -171,7 +171,7 @@ export const MentionTextarea = forwardRef<
       {open && results.length > 0 && (
         <ul
           role="listbox"
-          className="absolute left-0 top-full z-40 mt-1 w-full max-w-xs origin-top animate-scale-in overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface py-1 shadow-lg"
+          className="absolute left-0 top-full z-40 mt-1.5 w-full max-w-[16rem] origin-top-left animate-[menu-in_140ms_var(--ease-out)] overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface p-1 shadow-lg"
         >
           {results.map((user, i) => (
             <li key={user.id}>
@@ -185,8 +185,8 @@ export const MentionTextarea = forwardRef<
                 }}
                 onMouseEnter={() => setActive(i)}
                 className={cn(
-                  "flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors",
-                  i === active ? "bg-muted" : "hover:bg-muted/60"
+                  "flex h-9 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 text-left transition-colors",
+                  i === active ? "bg-muted" : "hover:bg-muted"
                 )}
               >
                 <Avatar src={user.avatar_url} alt={user.username} size="xs" />

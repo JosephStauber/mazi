@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -8,6 +8,11 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
+import { Modal, ModalActions } from "@/components/ui/modal";
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/dropdown-menu";
+import { FormError } from "@/components/auth/auth-shell";
+import { EditIcon, MoreIcon, TrashIcon } from "@/components/ui/icon";
 import { errorMessage } from "@/lib/utils/errors";
 
 interface CommunityCreatorSettingsProps {
@@ -19,6 +24,12 @@ interface CommunityCreatorSettingsProps {
   };
 }
 
+export const PRIVACY_OPTIONS = [
+  { value: "public", label: "Public", description: "Anyone can find and join" },
+  { value: "invite_only", label: "Invite only", description: "People join by invite" },
+];
+
+/** Creator tools: a "Manage" menu → edit dialog / delete confirmation. */
 export function CommunityCreatorSettings({
   community,
 }: CommunityCreatorSettingsProps) {
@@ -26,8 +37,8 @@ export function CommunityCreatorSettings({
   const updateCommunity = useMutation(api.communities.update);
   const deleteCommunity = useMutation(api.communities.remove);
   const communityId = community.id as Id<"communities">;
-  const deleteDialogRef = useRef<HTMLDialogElement>(null);
-  const [editing, setEditing] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [editLoading, setEditLoading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -43,7 +54,7 @@ export function CommunityCreatorSettings({
         description: (formData.get("description") as string) || undefined,
         privacyType: formData.get("privacy_type") === "invite_only" ? "invite_only" : "public",
       });
-      setEditing(false);
+      setEditOpen(false);
     } catch (e) {
       setFormError(errorMessage(e));
     } finally {
@@ -51,21 +62,12 @@ export function CommunityCreatorSettings({
     }
   }
 
-  function openDeleteDialog() {
-    setDialogError(null);
-    deleteDialogRef.current?.showModal();
-  }
-
-  function closeDeleteDialog() {
-    deleteDialogRef.current?.close();
-  }
-
   async function handleConfirmDelete() {
     setDeleteLoading(true);
     setDialogError(null);
     try {
       await deleteCommunity({ communityId });
-      closeDeleteDialog();
+      setDeleteOpen(false);
       router.push("/communities");
     } catch (e) {
       setDialogError(errorMessage(e));
@@ -75,35 +77,43 @@ export function CommunityCreatorSettings({
   }
 
   return (
-    <div className="rounded-lg border border-border bg-muted/20 p-4">
-      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-        Creator
-      </p>
-
-      {!editing ? (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
+    <>
+      <Menu>
+        <MenuTrigger asChild>
+          <Button variant="outline" size="sm" leftIcon={<MoreIcon size={15} />}>
+            Manage
+          </Button>
+        </MenuTrigger>
+        <MenuContent align="start">
+          <MenuItem
+            icon={<EditIcon size={16} />}
+            onSelect={() => {
               setFormError(null);
-              setEditing(true);
+              setEditOpen(true);
             }}
           >
-            Edit community
-          </Button>
-          <Button
-            type="button"
-            variant="danger"
-            size="sm"
-            onClick={openDeleteDialog}
+            Edit details
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem
+            destructive
+            icon={<TrashIcon size={16} />}
+            onSelect={() => {
+              setDialogError(null);
+              setDeleteOpen(true);
+            }}
           >
             Delete community
-          </Button>
-        </div>
-      ) : (
-        <form action={handleEditSubmit} className="space-y-3">
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+
+      <Modal
+        open={editOpen}
+        onClose={() => !editLoading && setEditOpen(false)}
+        title="Edit community"
+      >
+        <form action={handleEditSubmit} className="mt-5 space-y-4">
           <Input
             id="edit-community-name"
             name="name"
@@ -118,83 +128,55 @@ export function CommunityCreatorSettings({
             label="Description"
             defaultValue={community.description ?? ""}
             maxLength={300}
+            rows={3}
             placeholder="What is this community about?"
           />
-          <div>
-            <label
-              htmlFor="edit-privacy"
-              className="mb-1.5 block text-sm font-medium text-foreground"
-            >
-              Privacy
-            </label>
-            <select
-              id="edit-privacy"
-              name="privacy_type"
-              className="h-9 w-full rounded-md border border-border bg-background px-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-              defaultValue={community.privacy_type}
-            >
-              <option value="public">Public</option>
-              <option value="invite_only">Invite only</option>
-            </select>
-          </div>
-          {formError && <p className="text-sm text-danger">{formError}</p>}
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="sm" loading={editLoading}>
-              Save changes
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setEditing(false);
-                setFormError(null);
-              }}
-            >
+          <Select
+            id="edit-privacy"
+            name="privacy_type"
+            label="Who can join"
+            defaultValue={community.privacy_type}
+            options={PRIVACY_OPTIONS}
+          />
+          <FormError>{formError}</FormError>
+          <ModalActions>
+            <Button variant="outline" onClick={() => setEditOpen(false)} disabled={editLoading}>
               Cancel
             </Button>
-          </div>
+            <Button type="submit" loading={editLoading}>
+              Save changes
+            </Button>
+          </ModalActions>
         </form>
-      )}
+      </Modal>
 
-      <dialog
-        ref={deleteDialogRef}
-        className="fixed left-1/2 top-1/2 z-[100] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-background p-6 shadow-lg backdrop:bg-black/50"
-        onClose={() => setDialogError(null)}
+      <Modal
+        open={deleteOpen}
+        onClose={() => !deleteLoading && setDeleteOpen(false)}
+        title="Delete this community?"
+        hideClose
+        description={
+          <>
+            <span className="font-medium text-foreground">{community.name}</span> and
+            all of its posts, members, and invites will be permanently removed. This
+            can&rsquo;t be undone.
+          </>
+        }
       >
-        <h2 className="text-lg font-semibold text-foreground">
-          Delete this community?
-        </h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          This cannot be undone.{" "}
-          <span className="font-medium text-foreground">{community.name}</span>{" "}
-          and all of its posts, members, and invites will be permanently
-          removed.
-        </p>
-        {dialogError && <p className="mt-3 text-sm text-danger">{dialogError}</p>}
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="sm:min-w-24"
-            onClick={closeDeleteDialog}
-            disabled={deleteLoading}
-          >
+        {dialogError && (
+          <div className="mt-4">
+            <FormError>{dialogError}</FormError>
+          </div>
+        )}
+        <ModalActions>
+          <Button variant="outline" onClick={() => setDeleteOpen(false)} disabled={deleteLoading}>
             Cancel
           </Button>
-          <Button
-            type="button"
-            variant="danger"
-            size="sm"
-            className="sm:min-w-32"
-            loading={deleteLoading}
-            onClick={handleConfirmDelete}
-          >
+          <Button variant="danger" loading={deleteLoading} onClick={handleConfirmDelete}>
             Delete community
           </Button>
-        </div>
-      </dialog>
-    </div>
+        </ModalActions>
+      </Modal>
+    </>
   );
 }

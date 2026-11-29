@@ -1,14 +1,20 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { DesktopNav } from "@/components/nav/desktop-nav";
 import { MobileNav } from "@/components/nav/mobile-nav";
-import { MobileHeader } from "@/components/nav/mobile-header";
-import { PageTransition } from "@/components/nav/page-transition";
 import { ViewerProvider, useViewer } from "@/components/providers/viewer";
 import type { Profile } from "@/lib/types/database";
+
+/**
+ * Shell-level state pages can read (e.g. PageHeader shows the bell on mobile).
+ * Null outside the full app shell (reserved/welcome area), so headers there
+ * render without app chrome.
+ */
+const ShellContext = createContext<{ unreadCount: number } | null>(null);
+export const useShell = () => useContext(ShellContext);
 
 function Shell({ children }: { children: ReactNode }) {
   const viewer = useViewer();
@@ -16,18 +22,19 @@ function Shell({ children }: { children: ReactNode }) {
   const unreadCount = useQuery(api.notifications.unreadCount) ?? 0;
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <div className="mx-auto flex min-h-dvh w-full">
-        <DesktopNav user={viewer} unreadCount={unreadCount} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <MobileHeader unreadCount={unreadCount} />
-          <main className="mx-auto w-full max-w-[600px] flex-1 px-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-2 sm:px-5 md:border-x md:border-border md:pb-12 md:pt-0">
-            <PageTransition>{children}</PageTransition>
+    <ShellContext.Provider value={{ unreadCount }}>
+      <div className="min-h-dvh bg-background text-foreground">
+        <div className="mx-auto flex min-h-dvh w-full max-w-[1280px]">
+          <DesktopNav user={viewer} unreadCount={unreadCount} />
+          <main className="mx-auto w-full min-w-0 max-w-[620px] flex-1 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 md:border-x md:border-border md:pb-16">
+            {children}
           </main>
+          {/* Balances the sidebar so the column stays optically centred on wide screens. */}
+          <div aria-hidden className="hidden w-[244px] shrink-0 2xl:block" />
         </div>
+        <MobileNav username={viewer.username} avatarUrl={viewer.avatar_url} />
       </div>
-      <MobileNav username={viewer.username} avatarUrl={viewer.avatar_url} />
-    </div>
+    </ShellContext.Provider>
   );
 }
 

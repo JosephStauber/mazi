@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Spinner } from "@/components/ui/spinner";
+import { RowSkeleton } from "@/components/ui/skeleton";
 import { FollowButton } from "@/components/profile/follow-button";
 import { UserPlusIcon } from "@/components/ui/icon";
 import type { PaginatedList } from "@/lib/hooks/use-paginated-list";
@@ -24,18 +25,12 @@ export function UserList({
 }: UserListProps) {
   const { items: users, firstLoad, loading, done, sentinelRef } = list;
 
-  if (firstLoad) {
-    return (
-      <div className="flex justify-center py-12 text-muted-foreground">
-        <Spinner />
-      </div>
-    );
-  }
+  if (firstLoad) return <RowSkeleton count={6} />;
 
   if (users.length === 0) {
     return (
       <EmptyState
-        icon={<UserPlusIcon size={24} />}
+        icon={<UserPlusIcon />}
         title={emptyTitle}
         description={emptyDescription}
       />
@@ -46,19 +41,17 @@ export function UserList({
     <>
       <ul className="divide-y divide-border">
         {users.map((user) => (
-          <li key={user.id} className="flex items-center gap-3 py-3.5">
+          <li key={user.id} className="flex items-center gap-3 py-3">
             <Link href={`/profile/${user.username}`} className="shrink-0">
               <Avatar src={user.avatar_url} alt={user.username} size="md" />
             </Link>
             <Link href={`/profile/${user.username}`} className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-foreground hover:underline">
+              <p className="truncate text-sm font-semibold text-foreground">
                 {user.username}
               </p>
-              {user.bio && (
-                <p className="truncate text-sm text-muted-foreground">
-                  {user.bio}
-                </p>
-              )}
+              <p className="truncate text-[13px] text-muted-foreground">
+                {user.bio || `@${user.username}`}
+              </p>
             </Link>
             {user.id !== currentUserId && (
               <FollowButton
@@ -72,7 +65,7 @@ export function UserList({
       {!done && (
         <div
           ref={sentinelRef}
-          className="flex items-center justify-center py-8 text-muted-foreground"
+          className="flex items-center justify-center py-8 text-subtle"
         >
           {loading && <Spinner />}
         </div>

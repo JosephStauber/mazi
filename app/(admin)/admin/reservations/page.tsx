@@ -3,7 +3,7 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { ReservationDashboard } from "@/components/admin/reservation-dashboard";
-import { Spinner } from "@/components/ui/spinner";
+import { LoadingBlock } from "@/components/ui/spinner";
 
 export default function AdminReservationsPage() {
   // Live — new reservations appear as they come in. The (admin) layout gated
@@ -12,11 +12,7 @@ export default function AdminReservationsPage() {
   const rows = useQuery(api.admin.reservationList);
 
   if (stats === undefined || rows === undefined) {
-    return (
-      <div className="flex justify-center py-16 text-muted-foreground">
-        <Spinner />
-      </div>
-    );
+    return <LoadingBlock />;
   }
 
   return <ReservationDashboard stats={stats} rows={rows} listError={false} />;

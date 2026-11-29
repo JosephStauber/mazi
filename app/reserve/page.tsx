@@ -7,7 +7,7 @@ import { ReserveFlow } from "@/components/reserve/reserve-flow";
 export const metadata: Metadata = {
   title: "Reserve your username — Mazi",
   description:
-    "Mazi is opening soon — a social platform with no algorithm, no ads, and no tracking. Reserve your username before it's taken.",
+    "Mazi is opening soon: a private social network for friends and family, with no ads and your data never shared or sold. Reserve your username before it's taken.",
 };
 
 export default async function ReservePage({

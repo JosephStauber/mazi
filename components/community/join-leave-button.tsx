@@ -7,6 +7,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { errorMessage } from "@/lib/utils/errors";
+import { LockIcon } from "@/components/ui/icon";
 
 interface JoinLeaveButtonProps {
   communityId: string;
@@ -48,7 +49,7 @@ export function JoinLeaveButton({
 
   if (!member && privacyType === "invite_only") {
     return (
-      <Button variant="outline" size="sm" disabled>
+      <Button variant="outline" size="sm" disabled leftIcon={<LockIcon size={14} />}>
         Invite only
       </Button>
     );
@@ -62,7 +63,12 @@ export function JoinLeaveButton({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       loading={pending !== null}
-      className={member ? "min-w-[5.5rem]" : undefined}
+      aria-pressed={member}
+      className={
+        member
+          ? "min-w-[5.5rem] hover:border-danger/40 hover:bg-danger/[0.06] hover:text-danger"
+          : "min-w-[5.5rem]"
+      }
     >
       {member ? (hovered ? "Leave" : "Joined") : "Join"}
     </Button>

@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PanelRow } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toast";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
 
-/** List, add, and remove the passkeys on this account. */
+/** List, add, and remove the passkeys on this account (rows inside a Panel). */
 export function PasskeySettings() {
   const { toast } = useToast();
   const { data: passkeys, isPending } = authClient.useListPasskeys();
@@ -30,39 +32,38 @@ export function PasskeySettings() {
   }
 
   return (
-    <div className="space-y-2 py-3">
-      <p className="text-sm font-medium text-foreground">Passkeys</p>
-      <p className="text-xs text-muted-foreground">
-        Log in with your fingerprint, face, or device PIN instead of a password.
-      </p>
-      {!isPending && passkeys && passkeys.length > 0 && (
-        <ul className="space-y-1.5">
-          {passkeys.map((pk) => (
-            <li
-              key={pk.id}
-              className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-sm"
-            >
-              <span className="min-w-0 truncate text-foreground">
-                {pk.name || "Passkey"}
-                <span className="ml-2 text-xs text-subtle">
-                  added {new Date(pk.createdAt).toLocaleDateString()}
-                </span>
+    <>
+      <PanelRow
+        label="Passkeys"
+        description="Log in with your fingerprint, face, or device PIN instead of a password."
+      >
+        <Button variant="outline" size="sm" loading={adding} onClick={addPasskey}>
+          Add passkey
+        </Button>
+      </PanelRow>
+      {!isPending &&
+        passkeys?.map((pk) => (
+          <div
+            key={pk.id}
+            className="flex items-center gap-3 border-b border-border bg-surface-2 px-4 py-2.5 last:border-b-0"
+          >
+            <KeyRound size={15} className="shrink-0 text-muted-foreground" aria-hidden />
+            <div className="min-w-0 flex-1 text-[13px]">
+              <span className="truncate text-foreground">{pk.name || "Passkey"}</span>
+              <span className="ml-2 text-subtle">
+                Added {new Date(pk.createdAt).toLocaleDateString()}
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                loading={removing === pk.id}
-                onClick={() => removePasskey(pk.id)}
-              >
-                Remove
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Button variant="outline" size="sm" loading={adding} onClick={addPasskey}>
-        Add a passkey
-      </Button>
-    </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="xs"
+              loading={removing === pk.id}
+              onClick={() => removePasskey(pk.id)}
+            >
+              Remove
+            </Button>
+          </div>
+        ))}
+    </>
   );
 }

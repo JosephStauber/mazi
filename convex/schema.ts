@@ -151,6 +151,8 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_user_read", ["userId", "read"])
     .index("by_actor", ["actorId"])
+    // Dedupe like/follow notifications (convex/lib/notify.ts).
+    .index("by_actor_user_type_post", ["actorId", "userId", "type", "postId"])
     .index("by_post", ["postId"])
     .index("by_comment", ["commentId"])
     .index("by_community", ["communityId"]),
