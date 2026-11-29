@@ -23,6 +23,8 @@ The browser talks to Convex directly (WebSocket) with the user's Better Auth–i
 - **Google / Apple**: wired but off until `GOOGLE_CLIENT_ID/SECRET` / `APPLE_CLIENT_ID/SECRET` are set on the deployment. `auth:providers` tells the UI which buttons to render. Account linking is limited to those trusted providers.
 - **Rate limits**: Better Auth's limiter with **database storage** (so it holds across stateless function instances): sign-up 10/h, sign-in 10/min, reset + verification emails 5/h, 100/min default — per IP.
 - **Account deletion** is Better Auth `deleteUser` (requires the password unless the session is < 1 day old). The `user.onDelete` trigger erases all app data in the same transaction (`deleteAllDataForAuthUser`).
+- **Plugins enabled** (`convex/auth.ts`): `passkey` and `convex` only, plus core email/password, social providers and the database rate limiter. The OAuth proxy, device authorization, magic link, oidc-provider, cross-domain and one-time-token plugins are **not** enabled. Check this list against any new Better Auth advisory before deciding whether it applies.
+- **Versions**: `better-auth` / `@better-auth/core` / `@better-auth/passkey` ~1.7.29, `@convex-dev/better-auth` ^0.13.1 (needs better-auth ≥1.7.25 <1.8), with `better-call` ~1.4.6, `@better-fetch/fetch` 1.3.3 and `@better-auth/utils` ^0.5.1 to match. Bump the whole set together. 1.7.7+ fixes GHSA-965c-763c-88jm (OAuth state used as a magic link: critical), GHSA-r4xp-prcw-77qf (OAuth proxy) and GHSA-q84f-53jg-9ppm (device login). The first applies once Google/Apple sign-in is on. The other two cover plugins Mazi doesn't enable.
 
 ## Access tiers (pre-launch)
 
