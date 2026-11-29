@@ -8,7 +8,7 @@ Mazi's data lives in **Convex**. The schema is code: [`convex/schema.ts`](../con
 
 - Edit `convex/schema.ts`; `npx convex dev` validates and pushes it (existing documents must match, or the push fails). For a change that needs a data backfill on a live deployment, use a migration (`@convex-dev/migrations`) — don't hand-edit production.
 - Keep `lib/types/database.ts` (UI wire shapes), `convex/lib/dto.ts` (doc → DTO), and `convex/lib/returns.ts` (return validators) in step.
-- **Auth tables**: don't edit `convex/betterAuth/generatedSchema.ts`. Change the Better Auth config in `convex/auth.ts`, then regenerate: `cd convex/betterAuth && npx auth@1.6.33 generate --output generatedSchema.ts -y`.
+- **Auth tables**: don't edit `convex/betterAuth/generatedSchema.ts`. Change the Better Auth config in `convex/auth.ts`, then regenerate: `cd convex/betterAuth && npx auth@1.7.29 generate --output generatedSchema.ts -y`.
 
 ## App tables (`convex/schema.ts`)
 
