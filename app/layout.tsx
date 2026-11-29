@@ -8,6 +8,7 @@ import { CookieNotice } from "@/components/legal/cookie-notice";
 import { ConvexClientProvider } from "@/components/providers/convex-client-provider";
 import { PrivateAnalytics } from "@/components/providers/analytics";
 import { getToken } from "@/lib/auth-server";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 // Inter with its optical-size axis: text cuts at body sizes, display cuts at
 // headline sizes (font-optical-sizing: auto in globals.css).
@@ -24,10 +25,25 @@ const fraunces = Fraunces({
   weight: ["600"],
 });
 
+// Canonical links are set per public page, not here: a root canonical would be
+// inherited by every page and point them all at "/".
 export const metadata: Metadata = {
-  title: "Mazi — Closer to the people who matter",
-  description:
-    "Catch up with your friends and family in five minutes, then get back to your life. A private social network with no ads, your data never shared or sold, and small communities.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export const viewport: Viewport = {

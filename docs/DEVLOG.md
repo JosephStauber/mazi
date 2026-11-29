@@ -17,6 +17,13 @@ The running memory of the project. **Every meaningful change gets an entry**, ne
 
 ## Entries
 
+## 2026-11-28 — Merge main (admin panel, SEO, rate limits) into the redesign
+**By:** Claude (agent)
+**Summary:** Merged `main` into `design/premium-refresh` for PR #15. Kept the redesign's styling and copy, and kept main's behaviour: the admin nav and role provider, paginated reservations, the suspension redirect in the shell, and the SEO metadata and JSON-LD. The design decisions were renumbered **D17** (Quiet system) and **D18** (positioning) because main took D16 for rate limits. Also brought main's SEO copy in line with D18: `lib/site.ts` title and description, `/reserve` metadata, and `app/opengraph-image.tsx`, which had the italic accent "noise." headline and the "no tracking" claim. Removed TODO follow-ups that main had already fixed (upload sweep, precomputed admin stats, image cache item).
+**Changed:** `app/(admin)/layout.tsx`, `app/(admin)/admin/reservations/page.tsx`, `components/admin/reservation-dashboard.tsx`, `components/nav/app-shell.tsx`, `app/layout.tsx`, `app/page.tsx`, `app/reserve/page.tsx`, `app/opengraph-image.tsx`, `lib/site.ts`, `package.json` + lockfile, docs.
+**Why:** PR #15 conflicted with main.
+**Follow-ups:** Main's new admin screens (users, appeals, audit log, communities, handles, announcements) compile against the new UI kit but weren't restyled or viewed. `npm audit` now flags `next` < 16.4.5 (moderate) and `better-auth` ≤ 1.7.6 (critical, blocked by the adapter pin; see "Upgrade path for Better Auth"). Both are present on main too.
+
 ## 2026-11-28 — Fixes from the project code review
 **By:** Claude (agent)
 **Summary:** A read-only review of the whole project by four subagents found no access-check bypasses. Fixed the six most important findings:
@@ -32,14 +39,14 @@ The running memory of the project. **Every meaningful change gets an entry**, ne
 
 ## 2026-11-28 — Original palette + logo restored; public copy repositioned
 **By:** Claude (agent)
-**Summary:** After previewing the redesign below, the user asked to keep the original warm paper / ink / vermillion palette and the "mazi." wordmark, but to keep Inter. Restored the tokens (light + dark, no grain), the Fraunces wordmark (now the only Fraunces use, via `components/ui/logo.tsx`) and the original `icon.svg` / `apple-icon.png` / `favicon.ico`. Rewrote the public copy around "social media was meant to bring us closer": friends and family, data never shared or sold, no ads, small communities. The "chronological" pitch was dropped (D17). Added the time-back message: the hero now reads "catch up with your friends and family in five minutes, then get back to living your life", and a new landing section ("Catch up in five minutes. Then go live your life.") covers the feed that ends, nothing random to scroll past, and your time back. The funnel's time step and the metadata match. Copy updated in the landing page, metadata, `/reserve` metadata and funnel steps, signup, the `PRICING` plan copy, and the in-app home/communities empty states.
-**Changed:** `app/globals.css`, `app/layout.tsx`, `app/page.tsx`, `app/reserve/page.tsx`, `app/(auth)/signup/page.tsx`, `app/(protected)/home/page.tsx`, `app/(protected)/communities/page.tsx`, `app/error.tsx`, `app/not-found.tsx`, `components/ui/logo.tsx`, `components/auth/auth-shell.tsx`, `components/nav/desktop-nav.tsx`, `components/reserve/reserve-flow.tsx`, `lib/reserve/config.ts`, docs (`DESIGN.md`, `DECISIONS.md` D16 amended + D17, `ARCHITECTURE.md`, `CLAUDE.md`, `TODO.md`).
+**Summary:** After previewing the redesign below, the user asked to keep the original warm paper / ink / vermillion palette and the "mazi." wordmark, but to keep Inter. Restored the tokens (light + dark, no grain), the Fraunces wordmark (now the only Fraunces use, via `components/ui/logo.tsx`) and the original `icon.svg` / `apple-icon.png` / `favicon.ico`. Rewrote the public copy around "social media was meant to bring us closer": friends and family, data never shared or sold, no ads, small communities. The "chronological" pitch was dropped (D18). Added the time-back message: the hero now reads "catch up with your friends and family in five minutes, then get back to living your life", and a new landing section ("Catch up in five minutes. Then go live your life.") covers the feed that ends, nothing random to scroll past, and your time back. The funnel's time step and the metadata match. Copy updated in the landing page, metadata, `/reserve` metadata and funnel steps, signup, the `PRICING` plan copy, and the in-app home/communities empty states.
+**Changed:** `app/globals.css`, `app/layout.tsx`, `app/page.tsx`, `app/reserve/page.tsx`, `app/(auth)/signup/page.tsx`, `app/(protected)/home/page.tsx`, `app/(protected)/communities/page.tsx`, `app/error.tsx`, `app/not-found.tsx`, `components/ui/logo.tsx`, `components/auth/auth-shell.tsx`, `components/nav/desktop-nav.tsx`, `components/reserve/reserve-flow.tsx`, `lib/reserve/config.ts`, docs (`DESIGN.md`, `DECISIONS.md` D17 amended + D18, `ARCHITECTURE.md`, `CLAUDE.md`, `TODO.md`).
 **Why:** User feedback on the preview.
 **Follow-ups:** none new.
 
 ## 2026-11-28 — Design audit + "Quiet" redesign of every screen
 **By:** Claude (agent)
-**Summary:** Audited every public and in-app screen for generic or AI-looking design (`docs/DESIGN.md` Part 1). The worst offenders were the italic accent word in headlines, serif chrome, paper grain, the eyebrow pills, springy motion everywhere, hand-drawn icons, and hand-rolled menus and modals. Replaced Editorial Ink with the "Quiet" system (Part 2; D16 supersedes D3): Inter, neutral tokens, ink pill buttons, and an accent kept for the logo, likes and unread state. Rebuilt the primitives on Radix, Motion, Sonner, Lucide and tailwind-merge, then restyled every screen:
+**Summary:** Audited every public and in-app screen for generic or AI-looking design (`docs/DESIGN.md` Part 1). The worst offenders were the italic accent word in headlines, serif chrome, paper grain, the eyebrow pills, springy motion everywhere, hand-drawn icons, and hand-rolled menus and modals. Replaced Editorial Ink with the "Quiet" system (Part 2; D17 supersedes D3): Inter, neutral tokens, ink pill buttons, and an accent kept for the logo, likes and unread state. Rebuilt the primitives on Radix, Motion, Sonner, Lucide and tailwind-merge, then restyled every screen:
 - **Landing**: a product preview, the principles, and a closing CTA.
 - **Legal**: a sidebar for switching documents.
 - **Auth**: a shared `AuthShell`, with provider marks on the social buttons.
@@ -63,7 +70,7 @@ New logo mark, favicon and Apple icon (reverted to the originals in the entry ab
 - New: `components/providers/ui-providers.tsx`, `components/marketing/site-footer.tsx`, `components/legal/legal-nav.tsx`, `components/auth/auth-shell.tsx`, `components/community/community-avatar.tsx`, `components/reserve/copy-field.tsx`, `lib/utils/hue.ts`.
 - Rewritten: `lib/utils/cn.ts`.
 - Deleted: `components/nav/mobile-header.tsx`, `page-transition.tsx`, `components/settings/preference-toggle.tsx`.
-- Docs: `docs/DESIGN.md` (new), `DECISIONS.md` (D16), `ARCHITECTURE.md`, `CLAUDE.md`, `package.json` (5 dependencies added).
+- Docs: `docs/DESIGN.md` (new), `DECISIONS.md` (D17), `ARCHITECTURE.md`, `CLAUDE.md`, `package.json` (5 dependencies added).
 **Why:** User request: the app should feel like a premium, production-ready product, not a generic vibe-coded project.
 **Verified:**
 - `tsc`, `eslint` (excluding `.claude/`) and `next build` pass.
@@ -71,6 +78,79 @@ New logo mark, favicon and Apple icon (reverted to the originals in the entry ab
 - Signed-in screens (home, menus and dialogs, notifications, communities, profile, settings, the account menu): checked only with mock data in a temporary route, now deleted, because no test account was created.
 - No schema or Convex changes, and no migration.
 **Follow-ups:** in `TODO.md`: a signed-in smoke test of the redesign, real notification preferences, an ESLint ignore for `.claude/`, and an OG image.
+## 2026-10-25 — SEO basics: robots, sitemap, canonicals, link previews, JSON-LD
+**By:** Claude (agent)
+**Summary:** `/robots.txt` and `/sitemap.xml` didn't exist, and the proxy was redirecting both to `/login`, so crawlers got a login page. Added `app/robots.ts` + `app/sitemap.ts` (public pages only: `/`, `/reserve` or `/signup` by launch mode, `/legal/*`) and let them, plus `/opengraph-image`, through `proxy.ts`. Root metadata now has `metadataBase`, a fuller title/description, Open Graph + Twitter tags; each public page sets its own canonical (`/reserve?ref=…` folds into `/reserve`). New `app/opengraph-image.tsx` (1200×630 brand card). Landing page emits Organization + WebSite JSON-LD so "Mazi" resolves to this site.
+**Changed:** `lib/site.ts` (new — canonical origin `https://www.mazi.social`, title, description), `app/{robots,sitemap,opengraph-image}.ts(x)` (new), `app/layout.tsx`, `app/page.tsx`, `app/reserve/page.tsx`, `app/legal/*/page.tsx`, `proxy.ts`, `lib/legal/config.ts` (fallback origin → www).
+**Why:** Mazi ranks #2 for "mazi social"; the site was unreadable to crawlers and gave Google no canonical or brand signals.
+**Verify:** `tsc`, `eslint` (0 errors), `next build` clean. Against `next start`: robots/sitemap/OG image return 200 without a session (`/home` still redirects); `/`, `/reserve?ref=abc`, `/legal/terms` emit the right canonical, og:*, twitter:* and image tags; JSON-LD present on `/`; OG image checked visually.
+**Follow-ups:** Vercel apex redirect 307 → permanent, Search Console + sitemap submit, `sameAs` (TODO, Now); landing FAQ, auth-page noindex, OG font, landing caching (TODO, Later).
+
+## 2026-10-25 — Merge the admin panel batch into main (after the High-findings fixes)
+**By:** Claude (agent)
+**Summary:** The admin panel batch (commit `4483711`, entry below) was pushed to the `claude/admin-panel-ideas-f8df36` branch after its PR (#10) had already merged, so it never reached `main`. Merged it on top of the High review findings (#12). Conflicts resolved by keeping #12's precomputed, paginated reservation stats/list behind the batch's owner-only checks (`requireOwner`, `OwnerOnly`); `crons.ts` keeps both jobs (upload sweep + suspension expiry); docs keep both sides.
+**Fixed in the merge:** `admin:resetProfile` cleared bio/avatar without telling the reservation stats, so the dashboard's "customized" count would drift; it now calls `syncReservationCustomized`.
+**Checked:** the batch's only user-callable mutation (`account:submitAppeal`) is already bounded (suspended only, one per suspension, validated text), so it gets no rate limit.
+**Verify:** `tsc`, `eslint` (0 errors), `next build` clean; codegen matched the merged `api.d.ts`. On a local anonymous backend: owner reads reservation stats/list; moderator gets "Owners only" for both; dave sets bio (customized 1→2), admin resets it (2→1) and the audit log shows the reset with its reason; `expireSuspensions` and `sweepOrphanedUploads` run; `/admin/reservations` renders under `OwnerOnly` with the full new nav, stats, and paginated table; `/admin/users/[id]` renders.
+**Follow-ups:** none new — the backfill (`admin:rebuildReservationStats`) and the batch's own follow-ups (Resend key, moderation legal copy, step-up auth) are in TODO.
+
+## 2026-10-25 — High review findings: docs (H-6), admin stats (H-4), uploads (H-3), rate limits (H-2)
+**By:** Claude (agent)
+**Summary:** Fixed four of the six High findings from the 2026-10-24 code review (H-1 was the dependency bump; H-5 is left for a product decision, now in TODO).
+- **H-6:** README rewritten as an accurate front page; stale `PROJECT_OUTLINE.txt` deleted (everything in it is covered by `docs/`); privacy policy no longer claims "row-level security"; `.env.example` added (and allowed through `.gitignore`).
+- **H-4:** the reservation dashboard no longer joins every row to its profile + auth user (it hit Convex's 4,096 index-range limit at ~2,000 reservations). New `reservationStats` singleton + `emailConfirmed`/`customized`/`referralCount` on each reservation, kept in step by signup, the new `user.onUpdate` trigger (email verified), `profiles:update`/`setAvatar`, and erasure (`lib/reservationStats.ts`). `admin:reservationList` is paginated (100 per page, load on scroll); `reservations:mine` counts from the flag instead of per-row auth lookups. `admin:rebuildReservationStats` backfills/repairs.
+- **H-3:** `files:sweepOrphanedUploads` (hourly cron) deletes uploads still unattached after a day, walking `_storage` from a cursor in the new `jobState` table; upload URLs are rate-limited per account.
+- **H-2:** `@convex-dev/rate-limiter` component with per-account token buckets on post/comment/edit/like/follow/invite/create-community/upload/profile writes (`lib/rateLimit.ts`, limits in SECURITY.md). Recorded as D16.
+**Changed:** `convex/{schema,admin,auth,files,posts,comments,communities,follows,profiles,reservations,convex.config,crons}.ts`, `convex/lib/{reservationStats,rateLimit,accounts}.ts`, `app/(admin)/admin/reservations/page.tsx`, `components/admin/reservation-dashboard.tsx`, `lib/reserve/config.ts`, `app/legal/privacy/page.tsx`, `README.md`, `.env.example`, `.gitignore`, `package.json` (+ `@convex-dev/rate-limiter`), docs (CLAUDE, SECURITY, DATABASE, ONBOARDING, SETUP, ARCHITECTURE, DECISIONS D16, TODO).
+**Migration:** schema changes are additive (new optional fields, two new tables, one index) — no schema migration. **Data backfill needed:** run `npx convex run admin:rebuildReservationStats` (and `--prod`) once after deploy, or the dashboard only counts new signups.
+**Verify:** `tsc`, `eslint` (0 errors), `next build` clean. On a local anonymous backend: backfill populated stats from the existing row; a referred reservation signup updated total/referred/minutes/daily and the referrer's count; email verification bumped `confirmed`; setting/clearing a bio moved `customized` up/down; erasure via Better Auth `delete-user` reversed every counter and the referrer's count; a full rebuild matched the incremental numbers exactly; dashboard rendered live (new referred signup appeared with the top-referrers list); list paginates by cursor; non-admin denied. Rate limit: 10 posts in a row succeeded, the 11th was refused with "You're doing that too often. Try again in 2 minutes." and wrote nothing. Sweep: with the age threshold temporarily set to 0 it deleted only the unattached upload (avatar + both post images kept) and the cursor prevented re-checking; normal threshold restored.
+**Follow-ups:** backfill on each deployment (TODO, Now); H-5 decision (TODO, Now).
+
+## 2026-10-25 — Dependency CVE bump (next 16.4.3, zod 4.6.7)
+**By:** Claude (agent)
+**Summary:** Fixed H-1 from the 2026-10-24 code review. `npm audit` reported 7 vulnerabilities (1 critical: Next.js App Router proxy bypass / SSRF / image-optimizer RCE; high: zod, sharp, postcss, nanoid, source-map-js). Bumped `next` 16.2.10 → 16.4.3 (exact pin kept), `eslint-config-next` 16.1.6 → 16.4.3 to match, `zod` ^4.3.6 → ^4.6.7, and ran `npm audit fix` for the transitive set. `npm audit` now reports 0 (prod and dev).
+**Changed:** `package.json`, `package-lock.json`.
+**Why:** Critical/high advisories reachable in a default Next deployment; blocks any public deploy.
+**Verify:** `tsc` clean; `eslint` 0 errors; `next build` clean; `next start` serves `/`, `/login`, `/reserve`, `/legal/privacy`, and `proxy.ts` still redirects signed-out `/home` + `/api/images/*` to `/login`. Exercised on a local anonymous Convex backend + `next dev` (16.4.3): reserve funnel signup → logged confirm link → `/welcome`; reserved user bounced off `/home`; `setSignupMode` open+promote and `admin:grant`; post with image + @mention (notification written), like/unlike, comment; avatar upload; invite-only community + image post (member 200, non-member 404 on `/api/images`, "Post not found" page); admin Users/Reservations/Audit render, non-admin gets 404; log out / log in (the `window.location` reloads); forgot-password → logged link → reset → log in with new password; account deletion erased profile, notifications, and auth user. **Not exercised:** passkeys, OAuth, data-export download, suspension. The newer `eslint-config-next` adds `no-location-assign-relative-destination`, which warns on 6 deliberate `window.location.href` full reloads after sign-in/out/delete (needed so server layouts see the new cookie) — left as-is.
+**Follow-ups:** found while testing, both pre-existing (added to TODO): post images are browser-cached after logout; avatars don't render against a local backend.
+
+## 2026-10-25 — Admin panel batch: user pages, timed suspensions, appeals, roles, communities, handles, launch email
+**By:** Claude (agent)
+**Summary:** Built 13 admin improvements on top of the first slice.
+- **Users:** per-user page `/admin/users/[id]` with history, notes, appeals, created communities, profile reset, and an owner-only, audited email reveal. The list gets an All / New (24h) / Suspended filter and flags very active new accounts.
+- **Suspensions:** 24h / 7d / 30d / until restored, lifted by a cron. Suspending signs the user out everywhere, and suspend / restore / appeal / reset / takedown decisions are emailed (plain text, no tracking).
+- **Appeals:** one per suspension, filed from `/suspended`, resolved in an admin queue.
+- **Admin roles:** `owner` vs `moderator`; owner-only tools are emails, reservations, handles, community removal/transfer, the launch email and CSV export.
+- **Communities tab:** metadata only, plus takedown and ownership transfer.
+- **Blocked handles:** a built-in list plus admin exact/substring rules, enforced at signup, in the availability check and on rename.
+- **Audit log:** action and per-user filters, user links, CSV export.
+- **Launch email:** one-time, to everyone who reserved, with a test send first.
+- **Polish:** the compact filter control replaces the full-width tabs.
+**Backend:** `convex/lib/moderation.ts` (audit, emailOf, revokeSessions, suspendProfile, liftSuspension, notifyByEmail), `convex/lib/handles.ts`, `getAdminRole` / `requireOwner` in `access.ts`, new modules `adminAppeals`, `adminCommunities`, `adminHandles`, `adminAnnouncements`, `crons.ts`. `sendNotice` in `email.ts`. `admin:amIAdmin` → `admin:myRole`; `admin:grant` takes an optional `role`.
+**Schema:** `profiles.suspendedUntil?` + index; `adminUsers.role?`; new tables `adminNotes`, `appeals`, `blockedHandles`, `announcements`; `adminActions` gains actions and `by_action` / `by_target_action`. All additive — **no migration**. Existing admins are treated as `owner`.
+**Not done:** assigning community moderators from the admin panel — it would override the standing "moderator role is dormant" decision (CLAUDE.md), so it's left for a separate call. Step-up re-auth wasn't requested; tracked in TODO.
+**Verify:** `tsc`, `eslint`, `next build` clean. Exercised on a local anonymous Convex backend with owner, moderator, target and reserved test accounts:
+- role limits (moderator denied email reveal / reservations / handles / takedown / announcements; nav hides owner tabs)
+- appeal → accept (restores + email) and the one-appeal guard; the UI appeal on `/suspended` updated live and acceptance redirected to `/home`
+- timed suspension from the UI, plus expiry via the cron function (backdated with a throwaway function, since deleted)
+- session revoke (target's sessions 2 → 0, others intact)
+- profile reset (bio + random handle)
+- blocked handles at signup / availability / rename
+- community transfer (member-only) and takedown
+- launch email (test send, batch to the verified reserved user, second send refused)
+- audit filters + export
+Emails were checked in the logs (no Resend key locally).
+**Follow-ups:** set `RESEND_API_KEY`; legal copy for moderation; step-up auth; see TODO.
+
+## 2026-10-24 — Admin panel foundation: nav, audit log, Users page with suspend
+**By:** Claude (agent)
+**Summary:** The admin area now has a tab nav (Users · Reservations · Audit log; `/admin` → `/admin/users`), an append-only audit log, and a Users page (live list, All/Suspended filter, handle-prefix search, suspend with a user-facing reason, restore). Suspension is enforced in `requireViewer`, so every app function fails closed for a suspended account; it keeps data export and lands on a new `/suspended` page showing the reason.
+**Backend:** `isAdmin`/`requireAdmin`/`isSuspended`/`requireAccountOwner` moved/added in `convex/lib/access.ts`. New `admin:users`, `searchUsers`, `suspendUser`, `unsuspendUser`, `auditLog`; `grant` and `setSignupMode` now write audit rows too. `account:mySuspension` (new); `exportMyData` allows suspended accounts. Erasure keeps audit rows but unsets their profile links. Schema: `profiles.suspendedAt?`/`suspendedReason?` + `by_suspendedAt`, new `adminActions` table — all optional/new, **no migration needed**.
+**Frontend:** `components/admin/{admin-nav,user-admin,audit-log}.tsx`, `app/(admin)/admin/{page,users,audit}`, `app/suspended/page.tsx` + `components/auth/suspended-notice.tsx`; protected/reserved layouts redirect suspended users; `AppShell` redirects live; new `app/(protected)/error.tsx` keeps the shell mounted so that live redirect works when queries start throwing.
+**Changed:** `convex/{admin,account,schema}.ts`, `convex/lib/{access,accounts,returns}.ts`, `lib/validators/admin.ts`, the files above, docs (SECURITY, DATABASE).
+**Why:** User request — first slice of building out the admin panel.
+**Verify:** `tsc`, `eslint`, `next build` clean. Exercised on a local anonymous Convex backend: CLI `setSignupMode`/`grant` audited; admin suspends via the UI (live list update, Suspended filter, `@ADM` search, audit entry with reason); suspended user signs in → `/suspended` with reason, `/settings` redirects, data export works in the browser; `posts:create` / `feed:following` / `admin:users` denied for them; self-suspend refused; restore → back to `/home`; suspension while on `/home` redirects live.
+**Follow-ups:** set `legal.contactEmail` (the suspension page shows it for appeals); mention suspension + audit-record retention in the privacy policy / terms; reports queue, content takedown, launch-control page (TODO).
 
 ## 2026-10-24 — Vercel Web Analytics (cookieless, redacted)
 **By:** Claude (agent)

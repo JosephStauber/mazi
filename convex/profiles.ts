@@ -12,8 +12,11 @@ import {
 } from "./lib/access";
 import { toProfile, toProfileListItem, toProfileRef } from "./lib/dto";
 import { communityRefV, paginated, profileListItemV, profileRefV, profileV } from "./lib/returns";
+import { enforceRateLimit } from "./lib/rateLimit";
+import { syncReservationCustomized } from "./lib/reservationStats";
 import { parseOrDeny } from "./lib/validate";
 import { claimImage } from "./files";
+import { isHandleBlocked } from "./lib/handles";
 import { updateProfileSchema } from "../lib/validators/profile";
 import { AVATAR_MAX_BYTES } from "../lib/validators/post";
 
@@ -36,11 +39,12 @@ export const me = query({
   },
 });
 
-/** Used by the signup auth hook for a friendly "taken" error. */
+/** Used by the signup auth hook for a friendly error: taken or reserved. */
 export const isUsernameTaken = internalQuery({
   args: { username: v.string() },
   returns: v.boolean(),
-  handler: async (ctx, { username }) => (await byUsernameLower(ctx, username)) !== null,
+  handler: async (ctx, { username }) =>
+    (await byUsernameLower(ctx, username)) !== null || (await isHandleBlocked(ctx, username)),
 });
 
 /**
@@ -53,6 +57,7 @@ export const usernameAvailable = query({
   handler: async (ctx, { username }) => {
     const trimmed = username.trim();
     if (!USERNAME_RE.test(trimmed)) return false;
+    if (await isHandleBlocked(ctx, trimmed)) return false;
     return (await byUsernameLower(ctx, trimmed)) === null;
   },
 });
@@ -128,6 +133,7 @@ export const update = mutation({
   handler: async (ctx, args) => {
     // Reserved accounts may set up their profile before launch.
     const viewer = await requireViewer(ctx);
+    await enforceRateLimit(ctx, "profile", viewer._id);
     const data = parseOrDeny(updateProfileSchema, {
       ...(args.username ? { username: args.username.trim() } : {}),
       ...(args.bio !== undefined ? { bio: args.bio } : {}),
@@ -136,11 +142,13 @@ export const update = mutation({
     if (data.username && data.username !== viewer.username) {
       const clash = await byUsernameLower(ctx, data.username);
       if (clash && clash._id !== viewer._id) deny("Username is already taken");
+      if (await isHandleBlocked(ctx, data.username)) deny("That username isn't available");
       patch.username = data.username;
       patch.usernameLower = data.username.toLowerCase();
     }
     if (data.bio !== undefined) patch.bio = data.bio.trim() || undefined;
     await ctx.db.patch(viewer._id, patch);
+    if (data.bio !== undefined) await syncReservationCustomized(ctx, viewer._id);
     return null;
   },
 });
@@ -150,10 +158,12 @@ export const setAvatar = mutation({
   returns: v.null(),
   handler: async (ctx, { storageId }) => {
     const viewer = await requireViewer(ctx);
+    await enforceRateLimit(ctx, "profile", viewer._id);
     await claimImage(ctx, storageId, AVATAR_MAX_BYTES);
     const previous = viewer.avatarId;
     await ctx.db.patch(viewer._id, { avatarId: storageId });
     if (previous) await ctx.storage.delete(previous);
+    await syncReservationCustomized(ctx, viewer._id);
     return null;
   },
 });

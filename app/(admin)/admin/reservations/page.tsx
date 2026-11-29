@@ -4,16 +4,39 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { ReservationDashboard } from "@/components/admin/reservation-dashboard";
 import { LoadingBlock } from "@/components/ui/spinner";
+import { OwnerOnly } from "@/components/admin/admin-role";
+import { usePaginatedList } from "@/lib/hooks/use-paginated-list";
 
 export default function AdminReservationsPage() {
-  // Live — new reservations appear as they come in. The (admin) layout gated
-  // on the allowlist; these queries are admin-guarded too.
-  const stats = useQuery(api.admin.reservationStats);
-  const rows = useQuery(api.admin.reservationList);
+  // Emails — owners only (the queries enforce it too).
+  return (
+    <OwnerOnly>
+      <Reservations />
+    </OwnerOnly>
+  );
+}
 
-  if (stats === undefined || rows === undefined) {
+function Reservations() {
+  // Live — new reservations appear as they come in. The (admin) layout gated
+  // on the allowlist; these queries are owner-guarded too.
+  const stats = useQuery(api.admin.reservationStats);
+  const { items, firstLoad, loading, done, sentinelRef } = usePaginatedList(
+    api.admin.reservationList,
+    {},
+    100
+  );
+
+  if (stats === undefined || firstLoad) {
     return <LoadingBlock />;
   }
 
-  return <ReservationDashboard stats={stats} rows={rows} listError={false} />;
+  return (
+    <ReservationDashboard
+      stats={stats}
+      rows={items}
+      done={done}
+      loading={loading}
+      onSentinel={sentinelRef}
+    />
+  );
 }

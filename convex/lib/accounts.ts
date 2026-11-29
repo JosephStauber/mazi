@@ -1,7 +1,9 @@
 import type { Doc } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { bump, deleteCommentCascade, deleteCommunityCascade, deletePostCascade, removeMembership } from "./cascade";
+import { applyReservation, bumpReferralCount, updateStats } from "./reservationStats";
 import { parseSignupMeta, randomToken, usernameFromIdentity } from "./signup";
+import { isHandleBlocked } from "./handles";
 
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,30}$/;
 
@@ -10,7 +12,7 @@ async function usernameTaken(ctx: MutationCtx, username: string) {
     .query("profiles")
     .withIndex("by_usernameLower", (q) => q.eq("usernameLower", username.toLowerCase()))
     .first();
-  return hit !== null;
+  return hit !== null || (await isHandleBlocked(ctx, username));
 }
 
 async function uniqueReferralCode(ctx: MutationCtx) {
@@ -27,6 +29,7 @@ async function uniqueReferralCode(ctx: MutationCtx) {
 type AuthUser = {
   _id: string;
   email: string;
+  emailVerified?: boolean;
   name?: string | null;
   signupMeta?: string | null;
 };
@@ -83,13 +86,19 @@ export async function createProfileForAuthUser(ctx: MutationCtx, user: AuthUser)
         .first();
       if (referrer) referredBy = referrer.referralCode;
     }
-    await ctx.db.insert("reservations", {
+    const id = await ctx.db.insert("reservations", {
       profileId,
       reasons: meta.reasons,
       dailySocialMinutes: meta.dailyMinutes,
       referralCode,
       referredBy,
+      // OAuth signups can arrive already verified.
+      emailConfirmed: !!user.emailVerified,
+      customized: false,
+      referralCount: 0,
     });
+    if (referredBy) await bumpReferralCount(ctx, referredBy, 1);
+    await applyReservation(ctx, (await ctx.db.get(id))!, 1);
   }
   return profileId;
 }
@@ -195,6 +204,14 @@ export async function deleteAllDataForAuthUser(ctx: MutationCtx, authUserId: str
       .withIndex("by_referredBy", (q) => q.eq("referredBy", reservation.referralCode))
       .collect();
     for (const r of referred) await ctx.db.patch(r._id, { referredBy: undefined });
+    // Their down-line no longer counts as referred; their referrer loses one.
+    if (referred.length) {
+      await updateStats(ctx, (s) => {
+        s.referred = Math.max(0, s.referred - referred.length);
+      });
+    }
+    if (reservation.referredBy) await bumpReferralCount(ctx, reservation.referredBy, -1);
+    await applyReservation(ctx, reservation, -1);
     await ctx.db.delete(reservation._id);
   }
 
@@ -203,6 +220,42 @@ export async function deleteAllDataForAuthUser(ctx: MutationCtx, authUserId: str
     .withIndex("by_profile", (q) => q.eq("profileId", me))
     .unique();
   if (admin) await ctx.db.delete(admin._id);
+
+  // Audit rows outlive the account (moderation record); only the link goes.
+  const audited = [
+    ...(await ctx.db
+      .query("adminActions")
+      .withIndex("by_actor", (q) => q.eq("actorId", me))
+      .collect()),
+    ...(await ctx.db
+      .query("adminActions")
+      .withIndex("by_target", (q) => q.eq("targetId", me))
+      .collect()),
+  ];
+  for (const a of audited) {
+    await ctx.db.patch(a._id, {
+      ...(a.actorId === me ? { actorId: undefined } : {}),
+      ...(a.targetId === me ? { targetId: undefined } : {}),
+    });
+  }
+
+  // Free-text notes about the user and their appeals go with them; notes they
+  // wrote as an admin stay, unattributed.
+  const notesAbout = await ctx.db
+    .query("adminNotes")
+    .withIndex("by_target", (q) => q.eq("targetId", me))
+    .collect();
+  for (const n of notesAbout) await ctx.db.delete(n._id);
+  const notesBy = await ctx.db
+    .query("adminNotes")
+    .withIndex("by_author", (q) => q.eq("authorId", me))
+    .collect();
+  for (const n of notesBy) await ctx.db.patch(n._id, { authorId: undefined });
+  const appeals = await ctx.db
+    .query("appeals")
+    .withIndex("by_profile", (q) => q.eq("profileId", me))
+    .collect();
+  for (const a of appeals) await ctx.db.delete(a._id);
 
   if (profile.avatarId) await ctx.storage.delete(profile.avatarId);
   await ctx.db.delete(me);
