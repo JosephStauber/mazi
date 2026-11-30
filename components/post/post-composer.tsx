@@ -15,7 +15,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils/cn";
 import { errorMessage } from "@/lib/utils/errors";
 import { uploadImage } from "@/lib/utils/upload";
-import { POST_IMAGE_MAX_BYTES } from "@/lib/validators/post";
+import { IMAGE_ACCEPT, IMAGE_MIME_TYPES, POST_IMAGE_MAX_BYTES } from "@/lib/validators/post";
 
 const MAX = 2000;
 
@@ -74,15 +74,15 @@ export function PostComposer({
       setPreviewUrl(null);
       return;
     }
-    if (!file.type.startsWith("image/")) {
-      toast("Please choose an image file", "error");
+    if (!IMAGE_MIME_TYPES.includes(file.type)) {
+      toast("Use a JPEG, PNG, WebP or GIF image", "error");
       // Don't leave the rejected file in the input (it would still be submitted
       // and would fail server-side); clear it and the now-revoked preview.
       removeImage();
       return;
     }
     if (file.size > POST_IMAGE_MAX_BYTES) {
-      toast("Image must be under 5MB", "error");
+      toast(`Image must be under ${POST_IMAGE_MAX_BYTES / 1024 / 1024}MB`, "error");
       removeImage();
       return;
     }
@@ -119,6 +119,7 @@ export function PostComposer({
       toast("Write something to post", "error");
       return;
     }
+    const target = fixedCommunityId ?? (communityId || undefined);
     submittingRef.current = true;
     setLoading(true);
     try {
@@ -127,7 +128,6 @@ export function PostComposer({
         file && file.size > 0
           ? await uploadImage(file, () => generateUploadUrl())
           : undefined;
-      const target = fixedCommunityId ?? (communityId || undefined);
       await createPost({
         content: value,
         communityId: target as Id<"communities"> | undefined,
@@ -145,7 +145,15 @@ export function PostComposer({
     removeImage();
     submittingRef.current = false;
     setLoading(false);
-    toast("Posted", "success");
+    const sharedWith = target ? communities.find((c) => c.id === target)?.name : null;
+    toast(
+      !target
+        ? "Posted to your profile"
+        : sharedWith
+          ? `Shared with ${sharedWith}`
+          : "Shared with the community",
+      "success"
+    );
     // Feeds are live queries — no refresh needed.
     if (redirectOnSuccess) router.push(redirectOnSuccess);
   }
@@ -207,7 +215,9 @@ export function PostComposer({
                 formRef.current?.requestSubmit();
               }
             }}
-            placeholder="What's happening?"
+            placeholder={
+              author ? `What's new with you, ${author.username}?` : "What's new with you?"
+            }
             className="min-h-[76px] w-full resize-none bg-transparent pt-1.5 text-base leading-relaxed text-foreground placeholder:text-subtle focus:outline-none"
             maxLength={MAX}
           />
@@ -242,7 +252,7 @@ export function PostComposer({
               ref={imageInputRef}
               type="file"
               name="image"
-              accept="image/*"
+              accept={IMAGE_ACCEPT}
               className="sr-only"
               onChange={onImageChange}
             />

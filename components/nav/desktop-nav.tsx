@@ -10,6 +10,7 @@ import { Logomark, Wordmark } from "@/components/ui/logo";
 import { Tooltip } from "@/components/ui/tooltip";
 import { buttonClassName } from "@/components/ui/button";
 import { useTheme, type Theme } from "@/components/ui/theme";
+import { useToast } from "@/components/ui/toast";
 import {
   Menu,
   MenuContent,
@@ -168,6 +169,7 @@ const themeIcon: Record<Theme, ReactNode> = {
 /** Avatar + username → profile, settings, theme, log out. */
 function AccountMenu({ user }: { user: Profile }) {
   const { theme, setTheme } = useTheme();
+  const { toast } = useToast();
   return (
     <Menu>
       <MenuTrigger asChild>
@@ -214,8 +216,12 @@ function AccountMenu({ user }: { user: Profile }) {
         <MenuItem
           icon={<LogOutIcon size={16} />}
           onSelect={async () => {
-            await authClient.signOut();
-            window.location.href = "/login";
+            try {
+              await authClient.signOut();
+              window.location.href = "/login";
+            } catch {
+              toast("Couldn't log out — try again", "error");
+            }
           }}
         >
           Log out

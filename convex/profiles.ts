@@ -227,19 +227,19 @@ export const mentionCandidates = query({
     await requireFullAccess(ctx);
     const p = prefix.trim().toLowerCase();
     if (!/^[a-z0-9_]{0,30}$/.test(p)) return [];
-    // Bounded prefix range on the index; reserved accounts are dropped after.
-    const rows = await ctx.db
+    // Bounded prefix range on the index; reserved accounts are skipped while
+    // scanning, so they can't crowd out full-access matches.
+    const rows: Doc<"profiles">[] = [];
+    for await (const r of ctx.db
       .query("profiles")
       .withIndex("by_usernameLower", (q) =>
         p ? q.gte("usernameLower", p).lt("usernameLower", p + "￿") : q
-      )
-      .take(12);
-    return await Promise.all(
-      rows
-        .filter((r) => r.accessLevel === "full")
-        .slice(0, 6)
-        .map((r) => toProfileRef(ctx, r))
-    );
+      )) {
+      if (r.accessLevel !== "full") continue;
+      rows.push(r);
+      if (rows.length >= 6) break;
+    }
+    return await Promise.all(rows.map((r) => toProfileRef(ctx, r)));
   },
 });
 

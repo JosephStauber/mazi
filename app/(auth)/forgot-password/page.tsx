@@ -31,7 +31,13 @@ export default function ForgotPasswordPage() {
       footer={<AuthLink href="/login">Back to log in</AuthLink>}
     >
       {!sent && (
-        <form action={handleSubmit} className="space-y-4">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleSubmit(new FormData(e.currentTarget));
+          }}
+          className="space-y-4"
+        >
           <Input
             id="email"
             name="email"

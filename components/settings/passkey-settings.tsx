@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PanelRow } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toast";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
+import { errorMessage } from "@/lib/utils/errors";
 
 /** List, add, and remove the passkeys on this account (rows inside a Panel). */
 export function PasskeySettings() {
@@ -16,19 +17,29 @@ export function PasskeySettings() {
 
   async function addPasskey() {
     setAdding(true);
-    const result = await authClient.passkey.addPasskey({
-      name: `${navigator.platform || "Device"} passkey`,
-    });
-    setAdding(false);
-    if (result?.error) toast(authErrorMessage(result.error, "Passkey setup was cancelled"), "error");
-    else toast("Passkey added — you can use it to log in.", "success");
+    try {
+      const result = await authClient.passkey.addPasskey({
+        name: `${navigator.platform || "Device"} passkey`,
+      });
+      if (result?.error) toast(authErrorMessage(result.error, "Passkey setup was cancelled"), "error");
+      else toast("Passkey added — you can use it to log in.", "success");
+    } catch (e) {
+      toast(errorMessage(e), "error");
+    } finally {
+      setAdding(false);
+    }
   }
 
   async function removePasskey(id: string) {
     setRemoving(id);
-    const { error } = await authClient.passkey.deletePasskey({ id });
-    setRemoving(null);
-    if (error) toast(authErrorMessage(error), "error");
+    try {
+      const { error } = await authClient.passkey.deletePasskey({ id });
+      if (error) toast(authErrorMessage(error), "error");
+    } catch (e) {
+      toast(errorMessage(e), "error");
+    } finally {
+      setRemoving(null);
+    }
   }
 
   return (

@@ -62,10 +62,12 @@ further apart. Lead with: catch up with your friends and family in five minutes,
 living your life (a feed that ends, nothing random to scroll past); your friends and family, not
 strangers; your data never shared or sold; no ads; and small communities. Don't lead with "chronological": it's how the feed works,
 not why people join.
+**Say each point once.** On the landing page, each point has one home: the hero gives the one-line promise, the time-back section covers the feed that ends, the "two rooms" section shows how small Mazi is (a picture, no copy beyond its heading and the captions "Other apps" / "Mazi"), the "House rules" note in the "Why" section covers people / ads / data / communities / leaving, the founder note is the one first-person voice (it may sum up the promise in its own words), and the closing CTA only asks. The reserve funnel shouldn't repeat the landing page's headlines word for word, and each funnel step adds something new: step 0 is the intro, step 1 the three pillars, step 4 the time back, and step 5 price only.
 
 ### Type
 - **Inter** (variable, with the optical-size axis) for all UI and copy. Headlines rely on Inter's display optical size, weight 600 and negative tracking. No italic emphasis.
-- **Fraunces** (600) is used **only** for the "mazi." wordmark and the "m." mark (`.brand` / `.brand-dot`, `components/ui/logo.tsx`). Never for headings.
+- **Fraunces** (600) is used for the "mazi." wordmark and the "m." mark (`.brand` / `.brand-dot`, `components/ui/logo.tsx`).
+- **Human moments** (added 2026-11-29) are the one other place Fraunces appears, via `.moment` (weight 560, `SOFT` 100). The moments are the Home greeting, the feed's day headings, and the "That's everyone." end-of-feed card. Page titles, buttons, labels, settings and every other heading stay Inter. A new use has to be a moment like these (someone saying hello, a day, an ending), not chrome.
 - Scale: page title 17/600 · section title 15/600 · body 15/400 · meta 13 · micro 12. Marketing display: `clamp(2.75rem, 6vw, 4.5rem)`, 600, `-0.04em`.
 - Numbers that change (counts, stats) use `tabular-nums`.
 
@@ -82,6 +84,19 @@ not why people join.
 - No route transitions and no staggered reveals.
 - 150ms ease-out for colour and opacity. Press feedback is `scale(0.98)` on buttons only.
 - Motion (the `motion` library) is reserved for state changes: the tab indicator (shared layout), the like pop, dialog and menu enter/exit, and toasts. `prefers-reduced-motion` is honoured globally (`MotionConfig reducedMotion="user"` plus the CSS guard).
+
+### Landing exception (public `/` only)
+The marketing page is allowed a little more polish than the app; none of this is used inside the product.
+- **Glass:** `.glass` (frosted translucent paper, `backdrop-filter: blur(24px) saturate(1.7)`, a specular top edge drawn with a masked gradient) over `.land-glow` (two soft warm radial glows, `--glow-1` / `--glow-2`). Tokens `--glass-*` are defined for light and dark in `globals.css`. Use it for floating layers (the feed preview, its notes, the hero badge, the closing CTA), not for body content.
+- **Load-in:** hero text and the preview rise in once, staggered by an inline `--i` (`.land-in`, `.land-word` for the headline words, `.land-pop` with `--d` for the floating notes), ~1s total. No looping motion.
+- **Scroll:** `.reveal` fades/rises sections in via a CSS view timeline; the sticky header frosts in over the first 72px; the hero's floating layers drift slightly (`.land-drift-up/down`). All are CSS scroll-driven animations behind `@supports`; older browsers just see the static page.
+- **Buttons:** `.btn-lift` (1px lift + shadow on hover) and `.btn-sheen` (a one-off light sweep) on the primary CTAs only; the arrow nudges right on hover.
+- Everything renders in its final state by default and only animates under `prefers-reduced-motion: no-preference`.
+- **Serif headings (2026-11-29):** the landing page's section headings and hero headline use `.display-serif` (Fraunces, weight 520, `SOFT` 100, no italic). Body text, buttons and labels stay Inter. Never colour a word in them.
+- **Margin notes:** `.hand-note` (Caveat, loaded via `next/font` in `app/page.tsx` only) is for two things only: short annotations that point at the product preview (with a drawn arrow, two or three at most), and the signatures on the House rules note and the founder note. Never for headings, the line above the headline, buttons or labels.
+- **Product preview mirrors the app:** the sample feed uses the same day headings (`.moment`, "Today" / "Yesterday") and clock times as the real feed, under a "Good morning" greeting. Keep it in step when the app's feed changes.
+- **Ink drawings** (`components/ui/drawings.tsx`): the preview's sample photo (a backpack) and the end-of-feed teacup. One stroke colour, one soft fill.
+- **Paper objects:** the "House rules" note is a slightly rotated card with two strips of tape (`--tape`). The founder note is a plain card. Keep this to those two; don't turn the page into a scrapbook.
 
 ### Components (all in `components/ui/`)
 | Component | Built on |
@@ -105,3 +120,6 @@ not why people join.
 3. One sticky bar per screen on mobile.
 4. Use menus, dialogs and selects from `components/ui/`. Don't hand-roll outside-click logic.
 5. Style only through the tokens in `app/globals.css`.
+6. **Voice:** write like a friend, and say what actually happened ("Shared with Family", not "Posted"). Don't borrow other apps' lines ("What's happening?").
+7. **Time in feeds:** posts sit under day headings ("Today", "Yesterday", "Friday") and show a clock time ("6:12 pm"). Relative times ("2h") stay where there's no day heading (post page, comments, notifications).
+8. **Ink drawings** (`components/ui/drawings.tsx`) are for quiet moments only: one stroke colour (the text colour), one soft fill, never in nav or controls.

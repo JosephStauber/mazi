@@ -5,8 +5,11 @@ import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
+import { errorMessage } from "@/lib/utils/errors";
 
 export function MarkAllReadButton() {
+  const { toast } = useToast();
   const markAllRead = useMutation(api.notifications.markAllRead);
   const [loading, setLoading] = useState(false);
 
@@ -14,6 +17,8 @@ export function MarkAllReadButton() {
     setLoading(true);
     try {
       await markAllRead();
+    } catch (e) {
+      toast(errorMessage(e), "error");
     } finally {
       setLoading(false);
     }

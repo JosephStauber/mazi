@@ -44,11 +44,16 @@ export function SocialButtons({
 
   async function go(provider: "google" | "apple") {
     setPending(provider);
-    const { error } = await authClient.signIn.social({ provider, callbackURL });
-    // On success the browser is redirected to the provider.
-    if (error) {
+    try {
+      const { error } = await authClient.signIn.social({ provider, callbackURL });
+      // On success the browser is redirected to the provider.
+      if (error) {
+        setPending(null);
+        onError(authErrorMessage(error));
+      }
+    } catch {
       setPending(null);
-      onError(authErrorMessage(error));
+      onError("Couldn't start sign-in — try again");
     }
   }
 

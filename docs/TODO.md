@@ -10,6 +10,8 @@ Priority buckets: **Now** (do next) · **Next** (soon) · **Later** (someday) ·
 
 ## Now
 
+- [ ] **Replace the founder note's draft copy before launch.** `app/page.tsx` → `FounderNote`. The text is a placeholder written by an agent, including the line about "my sister's news", which isn't a real story. Write it in the founder's own words (the name is set: Joe Stauber). It also points people to `hello@mazi.social`, so make sure that inbox exists and is read (the legal `contactEmail` in `lib/legal/config.ts` is still a TODO too).
+
 - [ ] **Backfill reservation stats on every deployment that has reservations.** After the 2026-10-25 stats change deploys, run `npx convex run admin:rebuildReservationStats` (add `--prod` for production). Until then the dashboard shows only signups made after the deploy, and `reservations:mine` under-counts confirmed referrals for older rows.
 - [ ] **Decide invite-only community visibility (review H-5).** Community metadata, member lists, search results, and profile community chips are visible to every full user, even for invite-only communities (documented in SECURITY.md, but not a recorded decision). Either gate them on membership or record the choice in DECISIONS.md and make the "invite only" label say it's about joining, not discovery.
 
@@ -25,17 +27,14 @@ Priority buckets: **Now** (do next) · **Next** (soon) · **Later** (someday) ·
 
 ## Next
 
+- [ ] **Decide who can see personal posts.** `canViewPost` (`convex/lib/access.ts`) lets every full user see any personal (non-community) post, which doesn't match the "your friends and family, not strangers" pitch. Options: keep it, and say so honestly in the composer ("Anyone with a Mazi account can see this"), or make personal posts followers-only (an access rule change plus the profile page). This decides the wording of the composer audience line (character-pass idea 6).
+- [ ] **Character pass, remaining ideas (previewed 2026-11-29, not picked yet).** (4) "Posted today" faces row at the top of Home. (6) A composer line saying who will see the post, plus a lock on invite-only community posts. Frontend only; member count is already in the community DTO. (7) "You follow each other since …" and shared communities on profiles, a small `profiles:byUsername` addition. (8) Ink drawings for empty states (house, letter), extending `components/ui/drawings.tsx`.
+
 - [ ] **Batch large deletions.** Account and community deletion run in one Convex transaction (`convex/lib/accounts.ts`, `cascade.ts`). Fine now; a very large account/community could exceed transaction limits. Move to a scheduled, batched deletion (or the `@convex-dev/workflow` component) before that's plausible.
 - [ ] **Community moderator management (make the `moderator` role usable).** `moderator` exists in the schema and access rules (post/comment delete, `canModerate` UI) but **nothing can assign it** — intentional (D9). To ship: a creator-only `communities:setMemberRole` mutation (member ↔ moderator, never creator), promote/demote/remove controls in `components/community/community-tabs.tsx`, optionally notify the promoted user. Revisit whether mods can remove other mods.
 - [ ] **Invite link expiry picker.** Links now expire after 7 days and moderators can turn all links off (2026-11-28). Optional: let creators choose the expiry and see/revoke individual links.
-- [ ] **Code-review follow-ups (2026-11-28).** From the subagent review; not yet fixed:
-  - `profiles:mentionCandidates` and `search:all` drop reserved accounts *after* `take()`, so pre-launch results can come back empty. Filter by `accessLevel` in the index range or over-fetch.
-  - Profile Media tab only filters already-loaded posts; give it its own paginated query.
-  - Composer accepts `image/*`, server only JPEG/PNG/WebP/GIF. Match the client check and `accept` to `IMAGE_TYPES`.
-  - Reply notifications don't check `canViewPost` for the recipient (metadata leak after leaving a private community).
-  - Uncaught async errors leave buttons spinning: passkey add/remove, social sign-in, mark-all-read, log out.
-  - Login form uses `action=`, so React 19 clears email/password after a failed attempt. Switch to `onSubmit` like the composer.
-  - iOS: field text is 15px (Safari zooms on focus) and `viewportFit: "cover"` is missing (safe-area padding is a no-op).
+- [ ] **Code-review follow-ups (2026-11-28).** Most were fixed in commit `13ff14b` (2026-11-29): reserved accounts in mentions/search, composer/avatar image types, reply-notification visibility, async errors leaving spinners, auth forms on `onSubmit`, iOS 16px fields + `viewportFit`. Still open:
+  - Profile Media tab now pages by loading more of the profile's posts until it finds photos. It still has no dedicated media query, so a profile with few photos among many posts loads a lot. Give it its own paginated query.
   - Light-theme focus ring is about 2.2:1 against the page; aim for 3:1.
   - Invite-only communities still appear in discover/search/bySlug (existence, name, member count). Decide whether that's wanted.
 - [ ] **Block / mute users.** Needs a `blocks` table, filtering in feeds/search/notifications (in the Convex queries), and UI. Privacy-relevant — design carefully.
@@ -72,4 +71,4 @@ Priority buckets: **Now** (do next) · **Next** (soon) · **Later** (someday) ·
 
 ## Recently done
 
-Full history in [`DEVLOG.md`](DEVLOG.md). Latest: **npm audit clean-up** (2026-11-28): `next` 16.4.6, Better Auth 1.7.29 on `@convex-dev/better-auth` 0.13.1, `npm audit --omit=dev` clean. Before that: **SEO basics** (2026-10-25) — robots.txt + sitemap (they were redirecting to /login), canonical URLs, Open Graph/Twitter tags + preview image, Organization/WebSite JSON-LD. Before that: **High review findings H-2/H-3/H-4/H-6** (2026-10-25) — per-account write rate limits, orphaned-upload sweep, precomputed admin stats, docs cleanup. Before that: **dependency CVE bump** (2026-10-25) — `next` 16.4.3, `zod` 4.6.7, transitive fixes; `npm audit` clean. Before that: **Supabase → Convex + Better Auth + Resend migration** (2026-10-24) — new backend in `convex/`, reactive UI, passkeys, OAuth scaffolding, private post-image delivery (closes the public-bucket gap), server-side notifications.
+Full history in [`DEVLOG.md`](DEVLOG.md). Latest: **Public copy de-duplicated** (2026-11-29): each selling point appears once across the landing page and reserve funnel. Before that: **Landing glass + motion** (2026-11-28): frosted glass layers, word-by-word hero load-in, CSS scroll reveals and a frosting header on the public landing page. Before that: **npm audit clean-up** (2026-11-28): `next` 16.4.6, Better Auth 1.7.29 on `@convex-dev/better-auth` 0.13.1, `npm audit --omit=dev` clean. Before that: **SEO basics** (2026-10-25) — robots.txt + sitemap (they were redirecting to /login), canonical URLs, Open Graph/Twitter tags + preview image, Organization/WebSite JSON-LD. Before that: **High review findings H-2/H-3/H-4/H-6** (2026-10-25) — per-account write rate limits, orphaned-upload sweep, precomputed admin stats, docs cleanup. Before that: **dependency CVE bump** (2026-10-25) — `next` 16.4.3, `zod` 4.6.7, transitive fixes; `npm audit` clean. Before that: **Supabase → Convex + Better Auth + Resend migration** (2026-10-24) — new backend in `convex/`, reactive UI, passkeys, OAuth scaffolding, private post-image delivery (closes the public-bucket gap), server-side notifications.

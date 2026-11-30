@@ -24,6 +24,17 @@ import { errorMessage } from "@/lib/utils/errors";
 
 interface NotificationItemProps {
   notification: NotificationWithActor;
+  /** Older notifications folded into this one (likes on the same post). */
+  others?: NotificationWithActor[];
+}
+
+/** "mom", "mom and dad", "mom, dad and sam", "mom, dad and 3 others". */
+function actorNames(all: NotificationWithActor[]): string {
+  const names = all.map((n) => n.actor?.username ?? "Someone");
+  if (names.length <= 1) return names[0] ?? "Someone";
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  if (names.length === 3) return `${names[0]}, ${names[1]} and ${names[2]}`;
+  return `${names[0]}, ${names[1]} and ${names.length - 2} others`;
 }
 
 /** The action phrase after the actor's name. */
@@ -58,7 +69,10 @@ const badge: Record<
   mention: { icon: AtIcon, className: "bg-foreground text-background" },
 };
 
-export function NotificationItem({ notification: n }: NotificationItemProps) {
+export function NotificationItem({ notification: lead, others = [] }: NotificationItemProps) {
+  const group = [lead, ...others];
+  // The row is unread while any notification folded into it is.
+  const n = { ...lead, read: group.every((g) => g.read) };
   const { toast } = useToast();
   const markRead = useMutation(api.notifications.markRead);
   const acceptInvite = useMutation(api.communities.acceptInvite);
@@ -67,7 +81,10 @@ export function NotificationItem({ notification: n }: NotificationItemProps) {
   const [busy, setBusy] = useState(false);
 
   function handleRead() {
-    if (!n.read) markRead({ notificationId: n.id as Id<"notifications"> });
+    // Best-effort: a failed mark-read isn't worth surfacing.
+    for (const g of group) {
+      if (!g.read) markRead({ notificationId: g.id as Id<"notifications"> }).catch(() => {});
+    }
   }
 
   async function respond(action: "accept" | "decline") {
@@ -141,9 +158,7 @@ export function NotificationItem({ notification: n }: NotificationItemProps) {
       <div className="min-w-0 flex-1 pt-0.5">
         <Link href={href} onClick={handleRead} className="block rounded-[var(--radius-sm)]">
           <p className="text-sm leading-snug text-muted-foreground">
-            <span className="font-semibold text-foreground">
-              {n.actor?.username ?? "Someone"}
-            </span>{" "}
+            <span className="font-semibold text-foreground">{actorNames(group)}</span>{" "}
             <span className={n.read ? undefined : "text-foreground"}>{action(n)}</span>
             <span className="text-subtle"> · </span>
             <time dateTime={n.created_at} className="whitespace-nowrap tabular-nums text-subtle">

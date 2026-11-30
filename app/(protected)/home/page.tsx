@@ -5,6 +5,7 @@ import { api } from "@/convex/_generated/api";
 import { usePaginatedList } from "@/lib/hooks/use-paginated-list";
 import { useViewer } from "@/components/providers/viewer";
 import { InfiniteFeed } from "@/components/feed/infinite-feed";
+import { Greeting } from "@/components/feed/greeting";
 import { PageHeader } from "@/components/nav/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonClassName } from "@/components/ui/button";
@@ -16,15 +17,22 @@ export default function HomePage() {
 
   return (
     <div>
-      <PageHeader title="Home" />
+      {/* Mobile only: the mark and the bell. The greeting is the heading. */}
+      <PageHeader className="md:hidden" />
+      <Greeting
+        username={viewer.username}
+        viewerId={viewer.id}
+        posts={feed.firstLoad ? null : feed.items}
+      />
       <InfiniteFeed
         feed={feed}
         currentUserId={viewer.id}
+        endOfFeed="caught-up"
         empty={
           <EmptyState
             icon={<HomeIcon />}
-            title="Nothing here yet"
-            description="Follow your friends and family and their posts show up here. Nothing else gets in."
+            title="It's quiet in here"
+            description="Follow your family and close friends. Only their posts show up here."
           >
             <div className="flex gap-2">
               <Link href="/search" className={buttonClassName({ size: "sm" })}>
