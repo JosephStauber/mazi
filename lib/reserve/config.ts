@@ -73,17 +73,10 @@ export function reclaimedMinutes(dailyMinutes: number): {
 
 /** Pricing — Mazi is a paid app; free only during the testing period. */
 export const PRICING = {
-  testingBanner: "Free for everyone during the testing period.",
   plan: {
     name: "Mazi",
     price: "$4.99",
     cadence: "/month after launch",
-    blurb: "The whole app: private, ad-free, just your people.",
-    features: [
-      "Friends and family, not strangers",
-      "Small communities",
-      "No ads, and your data is never shared or sold",
-    ],
   },
   /** Referral promise surfaced in the funnel + invite panel. */
   referral: "Invite a friend and earn a free week of Mazi — for every friend who joins.",

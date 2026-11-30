@@ -63,7 +63,7 @@ Grouped by domain under `components/`: `ui/`, `nav/` (incl. `app-shell.tsx`), `p
 
 ## Design system — "Quiet"
 
-Warm paper / ink palette, **Inter** (variable, optical sizes) for all UI text, the **Fraunces** "mazi." wordmark (logo only), ink pill buttons, one vermillion accent reserved for the logo, likes and unread state. All colours/radii/shadows are CSS variables in `app/globals.css`; base rules live in `@layer base` so utilities always win. **Style through tokens, not hard-coded hex.** Full spec and the audit that led to it: [`DESIGN.md`](DESIGN.md).
+Warm paper / ink palette, **Inter** (variable, optical sizes) for all UI text, the **Fraunces** "mazi." wordmark (plus a few "human moments": the Home greeting, feed day headings, the end-of-feed card), ink pill buttons, one vermillion accent reserved for the logo, likes and unread state. All colours/radii/shadows are CSS variables in `app/globals.css`; base rules live in `@layer base` so utilities always win. **Style through tokens, not hard-coded hex.** Full spec and the audit that led to it: [`DESIGN.md`](DESIGN.md).
 
 Shell: `components/nav/app-shell.tsx` (sidebar + column + mobile tab bar) exposes `useShell()`; `PageHeader` is the one sticky bar per screen and doubles as the mobile app header (mark + notifications bell).
 

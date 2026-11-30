@@ -17,6 +17,115 @@ The running memory of the project. **Every meaningful change gets an entry**, ne
 
 ## Entries
 
+## 2026-11-29 — Landing page: split time-back section, "5 minutes", larger room captions
+**By:** Claude (agent)
+**Summary:** The user picked layout B from the time-back layout options. On large screens the heading ("Catch up in 5 minutes. / Then go live your life.", now with the numeral) sits in the wider left column. The paragraph sits on the right, bottom-aligned with the heading's last line, behind a hairline. It stacks on smaller screens. The "Other apps" / "Mazi" captions under the two rooms are now Fraunces at about 1.6–1.85rem, up from 15px Inter.
+**Changed:** `app/page.tsx`.
+**Why:** User feedback.
+**Verified:** `tsc`, `eslint`, `next build` pass. At 1189×665 in dark mode, each heading sentence stays on one line, the paragraph's bottom lines up with the heading, and the captions render larger. At 375px there are no single-word last lines and no horizontal overflow.
+**Follow-ups:** the hero subtitle and the rooms heading are waiting on copy picks (options given in chat).
+
+## 2026-11-29 — Landing page: time-back layout, no lone last words
+**By:** Claude (agent)
+**Summary:**
+- The "Catch up in five minutes. Then go live your life." section was a two-column grid. The heading wrapped so that "life." sat alone on the last line, and the paragraph floated in the right column. Now the heading spans the full width with each sentence on its own line (each balanced separately), and the paragraph sits directly under it on the same left edge.
+- New rule for the whole landing page in `globals.css`: `.landing :is(p, li, dd) { text-wrap: pretty }` and `.landing :is(h1, h2, h3) { text-wrap: balance }`. Together they keep a single word off the last line (this fixed "point." in the Why paragraph).
+**Changed:** `app/page.tsx`, `app/globals.css`.
+**Why:** User feedback with annotated screenshots.
+**Verified:** `tsc`, `eslint`, `next build` pass. Checked at 1211×684 in dark mode and at 375px. A script that finds single-word last lines in every landing paragraph and heading found none, and there's no horizontal overflow. `text-wrap: pretty` works in Chrome, Edge and Safari 26+. Firefox ignores it and wraps normally.
+**Follow-ups:** none.
+
+## 2026-11-29 — Landing page: handwritten signatures, founder name, feed preview with days and times
+**By:** Claude (agent)
+**Summary:**
+- The House rules note is signed "The Mazi team" and the founder note "Joe Stauber", both in the handwriting font (`.hand-note`). DESIGN.md now allows `.hand-note` for these two signatures as well as the preview annotations.
+- `FOUNDER.name` is set to "Joe Stauber". The note's body is still the draft copy.
+- The product preview now matches the app's feed: a "Today" heading over maya's post at 8:14 am and a "Yesterday" heading over dad's post at 6:30 pm. The headings use `.moment` and the times are clock times, instead of "2m" / "25m".
+**Changed:** `app/page.tsx`, `docs/DESIGN.md`.
+**Why:** User request. They also asked for confirmation that the in-app feed uses day headings and clock times. It does: `InfiniteFeed` groups by day, and `PostCard` gets `timeStyle="clock"` (2026-11-29 character pass).
+**Verified:** `tsc`, `eslint`, `next build` pass. Checked `/` in the browser at 1280×800 in light mode: the preview headings and times, the House rules signature, the founder signature.
+**Follow-ups:** the founder note copy (TODO, existing).
+
+## 2026-11-29 — Landing page: "two rooms" section, new line above the headline, greeting in the preview
+**By:** Claude (agent)
+**Summary:** The user picked from the options page.
+- **6B, "Room for the people you'd have over.":** a new section after time-back with two same-size round rooms. "Other apps" is packed with ~150 dots and tags (Sponsored, Viral, Suggested for you, Trending, Ad). "Mazi" has eight named faces around "you". It's a server component. The dot positions come from a seeded PRNG at module load, so every render is identical. Each room is `role="img"` with a description.
+- **8a:** the glass pill and dot above the headline are gone. It's now plain text: "Early access is open. Save your username now." In open mode it reads "Now open."
+- **8d:** the preview header reads "Good morning, alex" (Fraunces, matching the app's greeting) and "2 new". The picker showed "maya", but she's the first poster, so the viewer is "alex" instead.
+- 8b (closing CTA body) and 8c (footer) stay as they were, by the user's choice.
+**Changed:** `app/page.tsx`, `docs/DESIGN.md`.
+**Why:** User picks from the "Mazi Landing Picks" options page.
+**Verified:** `tsc`, `eslint`, `next build` pass. Checked `/` against `next start` in light mode at desktop width and at 375px. Both rooms render and stack on phones, with no horizontal overflow.
+**Follow-ups:** none new.
+
+## 2026-11-29 — Landing page: serif headings, margin notes, house rules, founder note
+**By:** Claude (agent)
+**Summary:** The user wanted the public landing page to have more of the old site's character. They picked ideas 1, 2, 3, 5 and 7 from a preview; 6 and 8 are waiting on a choice between variations.
+- **Serif headings (1):** the hero headline and every section heading use the new `.display-serif` (Fraunces, `SOFT` 100, no italic).
+- **Margin notes (2):** two handwritten notes with drawn arrows around the product preview ("people you actually know. no ads in between." and "and then it just ends"). The font is Caveat, via `next/font` in `app/page.tsx` only, so no other page loads it. The "Opening soon" line above the headline stays as it was, because the user didn't want handwriting there.
+- **Preview (3):** the sample feed is down to two posts. The first has a drawn dinosaur backpack as its "photo" (`BackpackDrawing`), and the feed ends with the teacup and "That's everyone. Go enjoy your day." instead of a status bar.
+- **House rules (5):** the four-tile "Why" grid is replaced by a taped, signed "House rules" note with five promises: people you follow, no ads, data, communities, leaving with your data. Each is something the app does today. Personal-post visibility is left out on purpose (see TODO).
+- **Founder note (7):** a new section before the closing CTA with the DRAFT copy from the preview. The signature shows only "Founder, Mazi" until `FOUNDER.name` is set in `app/page.tsx`.
+**Changed:** `app/page.tsx`, `app/globals.css` (`.display-serif`, `.hand-note`, `--tape`), `components/ui/drawings.tsx` (+ `BackpackDrawing`), `docs/DESIGN.md` (landing exception + "say each point once").
+**Why:** User request. The landing page felt generic compared to the old site.
+**Verified:** `tsc`, `eslint` (0 errors, the 6 existing warnings) and `next build` pass. Checked `/` against `next start` in dark and light at desktop width and at 375px. Headings render in Fraunces and the notes in Caveat, with no horizontal overflow. The only console errors are the existing local-only Vercel Analytics script 404s.
+**Follow-ups:** founder copy and name, picks for 6 and 8, and the `hello@mazi.social` inbox (TODO).
+
+## 2026-11-29 — Code-review follow-ups (commit 13ff14b)
+**By:** Claude (agent), committing work found uncommitted in the tree
+**Summary:** Fixed most of the 2026-11-28 review follow-ups. `profiles:mentionCandidates` and `search:all` skip reserved accounts while scanning, not after `take()`. Reply notifications check that the recipient can still see the post. The composer and avatar upload accept only JPEG/PNG/WebP/GIF (`IMAGE_MIME_TYPES` / `IMAGE_ACCEPT`). The profile Media tab loads more on scroll. Auth forms use `onSubmit`. Passkey, social sign-in, mark-all-read and log out surface errors. Fields are 16px on phones, and the viewport has `viewportFit: "cover"`.
+**Changed:** `convex/{comments,profiles,search}.ts`, `app/(auth)/*`, `components/{auth/social-buttons,nav/desktop-nav,notification/mark-all-read-button,profile/profile-tabs,settings/passkey-settings,settings/profile-settings-form,ui/input,post/post-composer}.tsx`, `lib/validators/post.ts`, `app/layout.tsx`.
+**Verified:** `tsc`, `eslint`, `next build` pass on the combined tree. The behaviours weren't exercised individually in a signed-in session.
+**Migration:** none (no schema change). The `convex/` changes reach production on the next deploy.
+**Follow-ups:** Media tab dedicated query, focus-ring contrast (TODO).
+
+## 2026-11-29 — Character pass: greeting, day headings, warmer copy, "That's everyone"
+**By:** Claude (agent)
+**Summary:** The Quiet redesign read as cold and generic, so ideas 1, 2, 3 and 5 from a previewed set were built to give some warmth back. Fraunces returns only for "human moments" (new `.moment` class, `SOFT` 100).
+- **Greeting (1):** Home has no "Home" title any more. On mobile the bar keeps only the mark and the bell. The page opens with a greeting that follows the clock ("Good morning / afternoon / evening, {username}", "Still up, {username}?" after midnight). Under it, a line says who posted today, worked out from the loaded feed, with no new tracking. `PageHeader`'s `title` is now optional.
+- **Days, then times (2):** every `InfiniteFeed` groups posts under day headings ("Today", "Yesterday", "Friday · Nov 27", then "November 15"), and posts there show a clock time ("6:12 pm", "12 min ago"). `PostCard` has a new `timeStyle` prop; the post page keeps relative times.
+- **That's everyone (5):** Home's end of feed is a card with an ink teacup drawing: "That's everyone. You've seen all N posts since Friday." plus a sign-off that follows the clock. Community and profile feeds keep the plain line, now reading "That's everything".
+- **Copy (3):** the composer placeholder is "What's new with you, {username}?". The post toast says "Posted to your profile" or "Shared with {community}". Home empty: "It's quiet in here". Notifications empty: "Nothing new". Back-to-back likes on the same post fold into one row ("mom, dad and priya liked your post"); opening it marks every folded notification read.
+- Clock-based wording comes from the new `useClock()` (`useSyncExternalStore`, `null` on the server), so the server's timezone never reaches the UI and hydration doesn't mismatch.
+**Changed:** `app/layout.tsx` (Fraunces is now variable, with opsz + SOFT), `app/globals.css` (`.moment`), `app/(protected)/home/page.tsx`, `app/(protected)/notifications/page.tsx`, `app/(protected)/communities/[slug]/page.tsx`, `components/feed/infinite-feed.tsx`, `components/post/post-card.tsx`, `components/post/post-composer.tsx`, `components/notification/notification-item.tsx`, `components/nav/page-header.tsx`, `lib/utils/date.ts`. New: `components/feed/greeting.tsx`, `components/ui/drawings.tsx`, `lib/hooks/use-clock.ts`. Docs: DESIGN (Type + rules 6–8), DECISIONS (D17 amended), ARCHITECTURE, CLAUDE.md.
+**Why:** The user wanted Mazi to feel friendlier and more intimate. Previews were shared first and the user picked these four.
+**Verified:** `tsc`, `eslint` (0 errors, the 6 existing warnings) and `next build` pass. Checked against `next start` with mock data in a temporary route (now deleted), because there's no signed-in test account. Checked the greeting (it was past midnight, so "Still up"), day headings across midnight, clock times, the end card, and grouped notifications, in dark at desktop width and light at 375px. No horizontal overflow and no hydration errors. Not checked against a real signed-in feed.
+**Migration:** none (no Convex changes).
+**Follow-ups:** in TODO: the remaining preview ideas (4, 6, 7, 8) and the personal-post visibility question that idea 6 raised.
+
+## 2026-11-29 — Public copy: say each point once
+**By:** Claude (agent)
+**Summary:** The landing page and reserve funnel repeated the same pitch three or four times. "No strangers / no ads / data never sold" appeared in the hero, the time-back list, the "Why" grid and the funnel's pricing card. The funnel also reused the landing page's headlines word for word. Now each point has one home:
+- **Landing:**
+  - The hero subtitle is one line ("A private social app for just your friends and family.").
+  - The time-back section is now just its headline and one paragraph; the three-card list that restated it is gone.
+  - The "Why" intro no longer lists ads and strangers before the grid does. The grid's copy is tightened, and "No ads" now gives the reason: Mazi is paid for by its members.
+  - The closing CTA no longer says "spend less time scrolling".
+  - The second floating note in the preview now shows an invite-only community instead of a second "caught up" message.
+- **Reserve funnel:**
+  - Step 0 is a new intro ("Save your place on Mazi.") instead of a copy of the landing hero.
+  - Step 1 drops the landing page's "Social media was meant to bring us closer" title.
+  - Step 4's title is now the days-a-year figure, and its bullets no longer repeat ads and strangers.
+  - Step 5's price card drops the blurb, the feature list and the "Free during testing" badge, all of which repeated earlier steps.
+  - Removed the unused `PRICING.testingBanner` and the now-unused `plan.blurb` / `plan.features`.
+**Changed:** `app/page.tsx`, `components/reserve/reserve-flow.tsx`, `components/reserve/pricing-cards.tsx`, `lib/reserve/config.ts`, `docs/DESIGN.md` (new "Say each point once" rule).
+**Why:** User feedback: too much repeated information on the public site.
+**Verified:** `tsc`, `eslint` and `next build` pass. Checked the landing page and funnel steps 0–5 in the browser.
+**Follow-ups:** none.
+
+## 2026-11-28 — Landing page: glass surfaces and subtle motion
+**By:** Claude (agent)
+**Summary:** Gave the public landing page some Apple-style glass and restrained motion, all in CSS (no new deps, page stays a server component):
+- **Glass:** new `--glass-*` and `--glow-*` tokens (light + dark) and `.glass` / `.land-glow` classes. The feed preview is now a frosted panel over warm glows, with two floating glass notes ("dad replied to you", "Caught up in 4 min"); the hero badge, the "Why Mazi" button and the closing CTA panel are glass too.
+- **Load-in:** the headline rises in word by word, then the copy, buttons, and the preview posts, staggered. The first preview post "gets liked" (heart fills, 14 → 15).
+- **Scroll:** sections reveal on a CSS view timeline; the sticky header is transparent at the top and frosts in as you scroll; the floating notes and glow drift slightly (scroll-driven parallax). Smooth scrolling to `#why`.
+- **Buttons/cards:** primary CTAs lift 1px and get a light sweep on hover with an arrow nudge; the time-back cards lift; the "Why" cells highlight their icon.
+All motion is opt-in under `prefers-reduced-motion: no-preference`; scroll effects sit behind `@supports` and are progressive enhancement. DESIGN.md gains a "Landing exception" under Motion, since the app's own rule is still "no staggered reveals".
+**Changed:** `app/page.tsx`, `app/globals.css`, `docs/DESIGN.md`.
+**Why:** User asked for subtle, premium-feeling animations and some Apple glass on the landing page.
+**Verified:** `tsc`, `eslint`, `next build` pass. Checked in the browser in light and dark, desktop (1280) and mobile (375): load-in, like demo, header frosting, scroll reveals, closing CTA; no horizontal overflow, no console errors. Not checked in Safari or Firefox.
+**Follow-ups:** none.
+
 ## 2026-11-28 — Merge main (admin panel, SEO, rate limits) into the redesign
 **By:** Claude (agent)
 **Summary:** Merged `main` into `design/premium-refresh` for PR #15. Kept the redesign's styling and copy, and kept main's behaviour: the admin nav and role provider, paginated reservations, the suspension redirect in the shell, and the SEO metadata and JSON-LD. The design decisions were renumbered **D17** (Quiet system) and **D18** (positioning) because main took D16 for rate limits. Also brought main's SEO copy in line with D18: `lib/site.ts` title and description, `/reserve` metadata, and `app/opengraph-image.tsx`, which had the italic accent "noise." headline and the "no tracking" claim. Removed TODO follow-ups that main had already fixed (upload sweep, precomputed admin stats, image cache item).

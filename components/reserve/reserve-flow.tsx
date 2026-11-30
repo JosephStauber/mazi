@@ -135,29 +135,26 @@ export function ReserveFlow({ referredBy }: { referredBy?: string }) {
               {step === 0 && (
                 <div className="text-center">
                   <p className="text-sm font-medium text-muted-foreground">
-                    Mazi opens soon
+                    Early access
                   </p>
                   <h1 className="display-heading mt-4 text-balance text-[clamp(2.5rem,9vw,3.75rem)] text-foreground">
-                    Closer to the people who matter.
+                    Save your place on Mazi.
                   </h1>
                   <p className="mx-auto mt-5 max-w-md text-pretty text-[17px] leading-relaxed text-muted-foreground">
-                    Catch up with your friends and family in five minutes, then
-                    get back to living your life. No strangers, no ads, nothing
-                    about you shared or sold.
+                    A private social app for your friends and family, opening
+                    soon. Reserving your username takes about a minute.
                   </p>
                   <div className="mx-auto mt-9 max-w-xs">
                     <Button size="lg" fullWidth onClick={next}>
                       Get started
                     </Button>
-                    <p className="mt-3 text-[13px] text-subtle">About a minute. Free during early access.</p>
                   </div>
                 </div>
               )}
 
               {step === 1 && (
                 <Step
-                  title="Social media was meant to bring us closer"
-                  subtitle="Mazi goes back to that. Three things we won't compromise on:"
+                  title="Three things we won't compromise on"
                 >
                   <ul className="overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-xs">
                     <Pillar
@@ -167,8 +164,8 @@ export function ReserveFlow({ referredBy }: { referredBy?: string }) {
                     />
                     <Pillar
                       icon={<ShieldCheck size={18} aria-hidden />}
-                      title="Your data stays yours"
-                      body="No ads, no profiling, and we never share or sell your data."
+                      title="No ads, and your data stays yours"
+                      body="We never build a profile of you, and we never share or sell your data."
                     />
                     <Pillar
                       icon={<Users size={18} aria-hidden />}
@@ -206,14 +203,13 @@ export function ReserveFlow({ referredBy }: { referredBy?: string }) {
 
               {step === 4 && (
                 <Step
-                  title="Catch up in five minutes. Then go live your life."
-                  subtitle={`Less time scrolling past strangers and ads could give you back about ${reclaimedYearDays} days a year.`}
+                  title={`That's about ${reclaimedYearDays} days a year you could get back`}
+                  subtitle="Mazi is built so you can catch up in five minutes, then put your phone down."
                 >
                   <ul className="space-y-3">
                     {[
-                      "See what your friends and family are up to, then put your phone down.",
-                      "The feed ends when you're caught up. No bottomless scroll.",
-                      "Nothing random to scroll past: no ads, no viral strangers.",
+                      "Your feed ends when you're caught up. No bottomless scroll.",
+                      "Only what your people post, so there's nothing to scroll past.",
                     ].map((line) => (
                       <li key={line} className="flex items-start gap-3 text-[15px] text-foreground">
                         <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
@@ -230,7 +226,7 @@ export function ReserveFlow({ referredBy }: { referredBy?: string }) {
               {step === 5 && (
                 <Step
                   title="Free while we're testing"
-                  subtitle="Mazi is free for everyone during early access, then $4.99 a month. Reserving now gets you in first."
+                  subtitle="Pay nothing during early access. After launch it's one plan with everything included."
                 >
                   <PricingCards />
                   <StepNav onNext={next} onBack={back} nextLabel="Reserve my username" />

@@ -17,7 +17,7 @@
   --subtle: #a89e8d;
   --border: #e4dccd;
   --border-strong: #d2c7b2;
-  --ring: rgb(31 27 22 / 0.35);
+  --ring: rgb(31 27 22 / 0.6);
   --danger: #c0362b;
   --danger-foreground: #fffdf9;
 
@@ -39,6 +39,20 @@
   --shadow-lg: 0 12px 40px -8px rgb(43 33 18 / 0.18), 0 4px 12px -4px rgb(43 33 18 / 0.1);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Glass (public landing only) — translucent paper over soft warm glows */
+  --glass-bg: rgb(255 253 249 / 0.58);
+  --glass-bg-strong: rgb(255 253 249 / 0.74);
+  --glass-edge: rgb(255 255 255 / 0.9);
+  --glass-edge-soft: rgb(255 255 255 / 0.25);
+  --glass-border: rgb(43 33 18 / 0.08);
+  --glass-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.7),
+    0 24px 60px -16px rgb(43 33 18 / 0.2), 0 6px 18px -8px rgb(43 33 18 / 0.1);
+  --glow-1: #f7d3bf;
+  --glow-2: #efe2c6;
+  /* Tape on the landing page's "House rules" note */
+  --tape: rgb(226 205 165 / 0.7);
+  --sheen: rgb(255 255 255 / 0.22);
 }
 
 .dark {
@@ -65,6 +79,18 @@
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.5), 0 1px 2px -1px rgb(0 0 0 / 0.4);
   --shadow-md: 0 4px 16px -4px rgb(0 0 0 / 0.6), 0 2px 6px -2px rgb(0 0 0 / 0.5);
   --shadow-lg: 0 12px 40px -8px rgb(0 0 0 / 0.7), 0 4px 12px -4px rgb(0 0 0 / 0.5);
+
+  --glass-bg: rgb(27 23 18 / 0.55);
+  --glass-bg-strong: rgb(27 23 18 / 0.72);
+  --glass-edge: rgb(255 255 255 / 0.16);
+  --glass-edge-soft: rgb(255 255 255 / 0.03);
+  --glass-border: rgb(255 255 255 / 0.06);
+  --glass-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.06),
+    0 24px 60px -16px rgb(0 0 0 / 0.7), 0 6px 18px -8px rgb(0 0 0 / 0.5);
+  --glow-1: #3d2418;
+  --glow-2: #2c2519;
+  --tape: rgb(120 100 70 / 0.5);
+  --sheen: rgb(255 255 255 / 0.5);
 }
 
 @theme inline {
@@ -208,11 +234,277 @@
     color: var(--accent);
   }
 
+  /* Human moments only: the Home greeting, feed day headings, the end-of-feed
+     card. Never page titles, buttons or labels (docs/DESIGN.md). */
+  .moment {
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 560;
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 100;
+    letter-spacing: -0.015em;
+  }
+
   .no-scrollbar {
     scrollbar-width: none;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* ============================================================
+   Public landing — glass surfaces and motion. Scoped to the
+   marketing page (see docs/DESIGN.md "Landing exception"); the app
+   itself keeps the no-reveal motion rules.
+   Everything renders in its final state by default; motion is opted
+   into under `prefers-reduced-motion: no-preference`, and scroll-driven
+   effects are progressive enhancement (no JS fallback, they're decorative).
+   ============================================================ */
+/* Landing headings: Fraunces at its softest. Public landing page only;
+   the app's headings stay Inter (docs/DESIGN.md). */
+.display-serif {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 520;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 100;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+/* No single word left alone on the last line anywhere on the landing page. */
+.landing :is(p, li, dd) {
+  text-wrap: pretty;
+}
+.landing :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+/* Handwritten annotations on the landing page's product preview only.
+   Never for headings, buttons, labels or signatures. */
+.hand-note {
+  font-family: var(--font-hand), "Segoe Print", "Bradley Hand", cursive;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+@keyframes land-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    filter: blur(6px);
+  }
+}
+@keyframes land-pop {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.94;
+    filter: blur(4px);
+  }
+}
+@keyframes land-reveal {
+  from {
+    opacity: 0;
+    translate: 0 32px;
+    scale: 0.985;
+  }
+}
+@keyframes land-header-glass {
+  from { opacity: 0; }
+}
+@keyframes land-drift-up {
+  to { translate: 0 -48px; }
+}
+@keyframes land-drift-down {
+  to { translate: 0 36px; }
+}
+@keyframes land-like {
+  40% { scale: 1.28; }
+  to {
+    color: var(--accent);
+    fill: var(--accent);
+    scale: 1;
+  }
+}
+@keyframes land-count {
+  to { translate: 0 -1rem; }
+}
+
+@layer components {
+  /* Frosted panel with a specular top edge. */
+  .glass {
+    position: relative;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(24px) saturate(1.7);
+    backdrop-filter: blur(24px) saturate(1.7);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      180deg,
+      var(--glass-edge),
+      var(--glass-edge-soft) 35%,
+      transparent 65%,
+      var(--glass-edge-soft)
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .glass-strong {
+    background: var(--glass-bg-strong);
+  }
+
+  /* Soft warm light behind glass so the blur has something to catch. */
+  .land-glow {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(38% 42% at 30% 32%, var(--glow-1), transparent 70%),
+      radial-gradient(44% 40% at 74% 72%, var(--glow-2), transparent 72%);
+    filter: blur(8px);
+  }
+
+  /* Sticky header: transparent at the top, frosts in once you scroll. */
+  .land-header {
+    isolation: isolate;
+  }
+  .land-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    backdrop-filter: blur(20px) saturate(1.7);
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: 0 8px 24px -18px rgb(43 33 18 / 0.35);
+  }
+
+  /* Primary CTA: a light sweep and a 1px lift on hover. */
+  .btn-sheen {
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .btn-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 30%, var(--sheen) 50%, transparent 70%);
+    translate: -110% 0;
+    pointer-events: none;
+  }
+
+  /* Demo like on the first preview post (heart fills, 14 → 15). */
+  .land-count {
+    display: inline-flex;
+    align-items: flex-start;
+    height: 1rem;
+    overflow: hidden;
+    line-height: 1rem;
+  }
+  .land-count > span {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+
+  /* Load-in: staggered by `--i` (set inline). */
+  .land-in {
+    animation: land-rise 0.9s var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+  }
+  .land-word {
+    display: inline-block;
+    animation: land-rise 1s var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 55ms + 120ms);
+  }
+  .land-pop {
+    animation: land-pop 0.8s var(--ease-out) backwards;
+    animation-delay: var(--d, 0ms);
+  }
+
+  .land-like-heart {
+    animation: land-like 0.5s var(--ease-out) 2.3s both;
+  }
+  .land-count > span {
+    animation: land-count 0.45s var(--ease-out) 2.35s both;
+  }
+
+  @media (hover: hover) {
+    .btn-lift {
+      transition:
+        background-color 0.15s ease-out,
+        border-color 0.15s ease-out,
+        box-shadow 0.3s var(--ease-out),
+        translate 0.3s var(--ease-out),
+        scale 0.15s ease-out;
+    }
+    .btn-lift:hover {
+      translate: 0 -1px;
+      box-shadow: var(--shadow-md);
+    }
+    .btn-lift:active {
+      translate: 0 0;
+    }
+    .btn-sheen:hover::after {
+      translate: 110% 0;
+      transition: translate 0.8s var(--ease-out);
+    }
+    .land-card {
+      transition:
+        translate 0.35s var(--ease-out),
+        box-shadow 0.35s var(--ease-out),
+        border-color 0.2s ease-out;
+    }
+    .land-card:hover {
+      translate: 0 -2px;
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    /* Scroll reveal: fades and rises as it enters the viewport. */
+    .reveal {
+      animation: land-reveal linear both;
+      animation-timing-function: var(--ease-out);
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+  }
+
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    .land-header::before {
+      animation: land-header-glass linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0px 72px;
+    }
+    /* Gentle parallax on the hero's floating layers. */
+    .land-drift-up,
+    .land-drift-down {
+      animation: land-drift-up linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0px 700px;
+    }
+    .land-drift-down {
+      animation-name: land-drift-down;
+    }
   }
 }
 
