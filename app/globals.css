@@ -50,6 +50,9 @@
     0 24px 60px -16px rgb(43 33 18 / 0.2), 0 6px 18px -8px rgb(43 33 18 / 0.1);
   --glow-1: #f7d3bf;
   --glow-2: #efe2c6;
+  /* Same glows as RGB channels, for alpha stops in .land-glow */
+  --glow-1-rgb: 247 211 191;
+  --glow-2-rgb: 239 226 198;
   /* Tape on the landing page's "House rules" note */
   --tape: rgb(226 205 165 / 0.7);
   --sheen: rgb(255 255 255 / 0.22);
@@ -89,6 +92,8 @@
     0 24px 60px -16px rgb(0 0 0 / 0.7), 0 6px 18px -8px rgb(0 0 0 / 0.5);
   --glow-1: #3d2418;
   --glow-2: #2c2519;
+  --glow-1-rgb: 61 36 24;
+  --glow-2-rgb: 44 37 25;
   --tape: rgb(120 100 70 / 0.5);
   --sheen: rgb(255 255 255 / 0.5);
 }
@@ -377,25 +382,25 @@
     background:
       radial-gradient(
         38% 34% at 40% 38%,
-        var(--glow-1) 0%,
-        color-mix(in srgb, var(--glow-1) 90%, transparent) 14%,
-        color-mix(in srgb, var(--glow-1) 72%, transparent) 30%,
-        color-mix(in srgb, var(--glow-1) 50%, transparent) 46%,
-        color-mix(in srgb, var(--glow-1) 30%, transparent) 62%,
-        color-mix(in srgb, var(--glow-1) 13%, transparent) 78%,
-        color-mix(in srgb, var(--glow-1) 4%, transparent) 90%,
-        transparent 100%
+        rgb(var(--glow-1-rgb)) 0%,
+        rgb(var(--glow-1-rgb) / 0.95) 14%,
+        rgb(var(--glow-1-rgb) / 0.84) 30%,
+        rgb(var(--glow-1-rgb) / 0.66) 46%,
+        rgb(var(--glow-1-rgb) / 0.44) 62%,
+        rgb(var(--glow-1-rgb) / 0.22) 78%,
+        rgb(var(--glow-1-rgb) / 0.08) 90%,
+        rgb(var(--glow-1-rgb) / 0) 100%
       ),
       radial-gradient(
         35% 32% at 62% 64%,
-        var(--glow-2) 0%,
-        color-mix(in srgb, var(--glow-2) 90%, transparent) 14%,
-        color-mix(in srgb, var(--glow-2) 72%, transparent) 30%,
-        color-mix(in srgb, var(--glow-2) 50%, transparent) 46%,
-        color-mix(in srgb, var(--glow-2) 30%, transparent) 62%,
-        color-mix(in srgb, var(--glow-2) 13%, transparent) 78%,
-        color-mix(in srgb, var(--glow-2) 4%, transparent) 90%,
-        transparent 100%
+        rgb(var(--glow-2-rgb)) 0%,
+        rgb(var(--glow-2-rgb) / 0.95) 14%,
+        rgb(var(--glow-2-rgb) / 0.84) 30%,
+        rgb(var(--glow-2-rgb) / 0.66) 46%,
+        rgb(var(--glow-2-rgb) / 0.44) 62%,
+        rgb(var(--glow-2-rgb) / 0.22) 78%,
+        rgb(var(--glow-2-rgb) / 0.08) 90%,
+        rgb(var(--glow-2-rgb) / 0) 100%
       );
   }
 

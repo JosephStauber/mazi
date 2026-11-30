@@ -19,10 +19,10 @@ The running memory of the project. **Every meaningful change gets an entry**, ne
 
 ## 2026-11-29 — Landing glow: no oval edges in Chrome
 **By:** Claude (agent)
-**Summary:** In Chrome, the warm glow behind the landing preview (and the closing CTA) showed two obvious ovals. Each radial gradient faded linearly to transparent at 70% and relied on `filter: blur(8px)` to hide the edge. Chrome rasterises a filtered, scroll-animated layer at low resolution, so the rim stayed visible. `.land-glow` now uses eased multi-stop gradients (`color-mix` from 100% down to 0% at the ellipse edge) with no filter. The two ellipses are larger and overlap (centres 40%/38% and 62%/64%), and each stays inside its box so nothing is clipped.
+**Summary:** In Chrome, the warm glow behind the landing preview (and the closing CTA) showed two obvious ovals. Each radial gradient faded linearly to transparent at 70% and relied on `filter: blur(8px)` to hide the edge. Chrome rasterises a filtered, scroll-animated layer at low resolution, so the rim stayed visible. `.land-glow` now uses eased multi-stop gradients with no filter. The alpha stops sit on new RGB channel tokens (`--glow-1-rgb` / `--glow-2-rgb`, e.g. `rgb(var(--glow-1-rgb) / 0.44)`), not `color-mix()`. Tailwind emits a stripped fallback for `color-mix()` (solid colour to the edge, i.e. a hard oval) for older browsers, and plain RGB with alpha needs no fallback. The glow is also slightly stronger than the first fix (mid stops 0.95 / 0.84 / 0.66 / 0.44 / 0.22 / 0.08). The two ellipses are larger and overlap (centres 40%/38% and 62%/64%), and each stays inside its box so nothing is clipped.
 **Changed:** `app/globals.css`.
 **Why:** User report with a Chrome screenshot.
-**Verified:** `next build` passes. The glow renders as one soft light with no edge in the built-in Chromium pane, in dark mode at 1280×800. The built-in pane never showed the bug, so the fix still needs checking in desktop Chrome (the Vercel preview on PR #17).
+**Verified:** `next build` passes. The glow renders as one soft light with no edge in the built-in Chromium pane, in dark mode at 1280×800. The built-in pane never showed the bug, and Claude in Chrome wasn't connected, so the fix still needs checking in desktop Chrome (localhost or the Vercel preview on PR #17).
 **Follow-ups:** none.
 
 ## 2026-11-29 — Landing page: split time-back section, "5 minutes", larger room captions
