@@ -10,7 +10,8 @@ import { useShell } from "@/components/nav/app-shell";
 import { cn } from "@/lib/utils/cn";
 
 interface PageHeaderProps {
-  title: ReactNode;
+  /** Omit when the page supplies its own heading (Home's greeting). */
+  title?: ReactNode;
   subtitle?: string;
   back?: boolean;
   action?: ReactNode;
@@ -62,9 +63,11 @@ export function PageHeader({
         )
       )}
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-[17px] font-semibold leading-tight tracking-[-0.015em] text-foreground">
-          {title}
-        </h1>
+        {title && (
+          <h1 className="truncate text-[17px] font-semibold leading-tight tracking-[-0.015em] text-foreground">
+            {title}
+          </h1>
+        )}
         {subtitle && (
           <p className="truncate text-xs leading-tight text-muted-foreground">{subtitle}</p>
         )}

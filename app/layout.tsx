@@ -18,11 +18,13 @@ const inter = Inter({
   axes: ["opsz"],
 });
 
-// Fraunces is used for the "mazi." wordmark only.
+// Fraunces: the "mazi." wordmark, plus the few "human moments" (greeting, day
+// headings, end of feed; `.moment` in globals.css). Variable, with the SOFT
+// axis so those moments can use its rounder cut.
 const fraunces = Fraunces({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["600"],
+  axes: ["opsz", "SOFT"],
 });
 
 // Canonical links are set per public page, not here: a root canonical would be

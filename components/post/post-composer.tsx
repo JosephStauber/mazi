@@ -119,6 +119,7 @@ export function PostComposer({
       toast("Write something to post", "error");
       return;
     }
+    const target = fixedCommunityId ?? (communityId || undefined);
     submittingRef.current = true;
     setLoading(true);
     try {
@@ -127,7 +128,6 @@ export function PostComposer({
         file && file.size > 0
           ? await uploadImage(file, () => generateUploadUrl())
           : undefined;
-      const target = fixedCommunityId ?? (communityId || undefined);
       await createPost({
         content: value,
         communityId: target as Id<"communities"> | undefined,
@@ -145,7 +145,15 @@ export function PostComposer({
     removeImage();
     submittingRef.current = false;
     setLoading(false);
-    toast("Posted", "success");
+    const sharedWith = target ? communities.find((c) => c.id === target)?.name : null;
+    toast(
+      !target
+        ? "Posted to your profile"
+        : sharedWith
+          ? `Shared with ${sharedWith}`
+          : "Shared with the community",
+      "success"
+    );
     // Feeds are live queries — no refresh needed.
     if (redirectOnSuccess) router.push(redirectOnSuccess);
   }
@@ -207,7 +215,9 @@ export function PostComposer({
                 formRef.current?.requestSubmit();
               }
             }}
-            placeholder="What's happening?"
+            placeholder={
+              author ? `What's new with you, ${author.username}?` : "What's new with you?"
+            }
             className="min-h-[76px] w-full resize-none bg-transparent pt-1.5 text-base leading-relaxed text-foreground placeholder:text-subtle focus:outline-none"
             maxLength={MAX}
           />

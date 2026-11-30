@@ -24,7 +24,7 @@ import {
   TrashIcon,
 } from "@/components/ui/icon";
 import type { PostWithAuthor } from "@/lib/types/database";
-import { formatRelative } from "@/lib/utils/date";
+import { formatClock, formatRelative } from "@/lib/utils/date";
 import { cn } from "@/lib/utils/cn";
 import { errorMessage } from "@/lib/utils/errors";
 
@@ -32,9 +32,19 @@ interface PostCardProps {
   post: PostWithAuthor;
   currentUserId: string;
   canModerate?: boolean;
+  /**
+   * "clock" when the post sits under a feed day heading ("6:12 pm");
+   * "relative" ("2h") where there's no heading, like the post page.
+   */
+  timeStyle?: "relative" | "clock";
 }
 
-function PostCardImpl({ post, currentUserId, canModerate }: PostCardProps) {
+function PostCardImpl({
+  post,
+  currentUserId,
+  canModerate,
+  timeStyle = "relative",
+}: PostCardProps) {
   const { toast } = useToast();
   const toggleLike = useMutation(api.posts.toggleLike);
   const editPost = useMutation(api.posts.edit);
@@ -179,7 +189,10 @@ function PostCardImpl({ post, currentUserId, canModerate }: PostCardProps) {
               href={`/post/${post.id}`}
               className="shrink-0 text-[13px] tabular-nums text-subtle transition-colors hover:text-muted-foreground"
             >
-              <time dateTime={post.created_at}>{formatRelative(post.created_at)}</time>
+              <time dateTime={post.created_at}>{timeStyle === "clock"
+                  ? formatClock(post.created_at)
+                  : formatRelative(post.created_at)}
+              </time>
             </Link>
           </div>
 

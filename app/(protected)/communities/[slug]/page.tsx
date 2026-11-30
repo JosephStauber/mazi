@@ -112,7 +112,7 @@ export default function CommunityPage() {
         {community.is_member && (
           <div className="mt-5">
             <PostComposer
-              communities={[]}
+              communities={[{ id: community.id, name: community.name }]}
               fixedCommunityId={community.id}
               author={{
                 username: currentUser.username,
