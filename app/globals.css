@@ -50,6 +50,9 @@
     0 24px 60px -16px rgb(43 33 18 / 0.2), 0 6px 18px -8px rgb(43 33 18 / 0.1);
   --glow-1: #f7d3bf;
   --glow-2: #efe2c6;
+  /* Same glows as RGB channels, for alpha stops in .land-glow */
+  --glow-1-rgb: 247 211 191;
+  --glow-2-rgb: 239 226 198;
   /* Tape on the landing page's "House rules" note */
   --tape: rgb(226 205 165 / 0.7);
   --sheen: rgb(255 255 255 / 0.22);
@@ -89,6 +92,8 @@
     0 24px 60px -16px rgb(0 0 0 / 0.7), 0 6px 18px -8px rgb(0 0 0 / 0.5);
   --glow-1: #3d2418;
   --glow-2: #2c2519;
+  --glow-1-rgb: 61 36 24;
+  --glow-2-rgb: 44 37 25;
   --tape: rgb(120 100 70 / 0.5);
   --sheen: rgb(255 255 255 / 0.5);
 }
@@ -368,10 +373,35 @@
     position: absolute;
     z-index: -1;
     pointer-events: none;
+    /* Eased fall-off (many stops, fading to exactly 0 at the ellipse edge)
+       instead of a linear fade plus filter: blur(). The old version left a
+       visible oval rim where each fade hit zero, most obviously in Chrome,
+       which rasterises a filtered, scroll-animated layer at low resolution. */
+    /* Each ellipse stays inside the box (centre ± radius within 0–100%),
+       so nothing is clipped to a straight edge. */
     background:
-      radial-gradient(38% 42% at 30% 32%, var(--glow-1), transparent 70%),
-      radial-gradient(44% 40% at 74% 72%, var(--glow-2), transparent 72%);
-    filter: blur(8px);
+      radial-gradient(
+        38% 34% at 40% 38%,
+        rgb(var(--glow-1-rgb)) 0%,
+        rgb(var(--glow-1-rgb) / 0.95) 14%,
+        rgb(var(--glow-1-rgb) / 0.84) 30%,
+        rgb(var(--glow-1-rgb) / 0.66) 46%,
+        rgb(var(--glow-1-rgb) / 0.44) 62%,
+        rgb(var(--glow-1-rgb) / 0.22) 78%,
+        rgb(var(--glow-1-rgb) / 0.08) 90%,
+        rgb(var(--glow-1-rgb) / 0) 100%
+      ),
+      radial-gradient(
+        35% 32% at 62% 64%,
+        rgb(var(--glow-2-rgb)) 0%,
+        rgb(var(--glow-2-rgb) / 0.95) 14%,
+        rgb(var(--glow-2-rgb) / 0.84) 30%,
+        rgb(var(--glow-2-rgb) / 0.66) 46%,
+        rgb(var(--glow-2-rgb) / 0.44) 62%,
+        rgb(var(--glow-2-rgb) / 0.22) 78%,
+        rgb(var(--glow-2-rgb) / 0.08) 90%,
+        rgb(var(--glow-2-rgb) / 0) 100%
+      );
   }
 
   /* Sticky header: transparent at the top, frosts in once you scroll. */
