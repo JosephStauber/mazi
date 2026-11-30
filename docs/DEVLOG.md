@@ -17,6 +17,14 @@ The running memory of the project. **Every meaningful change gets an entry**, ne
 
 ## Entries
 
+## 2026-11-29 — Landing glow: no oval edges in Chrome
+**By:** Claude (agent)
+**Summary:** In Chrome, the warm glow behind the landing preview (and the closing CTA) showed two obvious ovals. Each radial gradient faded linearly to transparent at 70% and relied on `filter: blur(8px)` to hide the edge. Chrome rasterises a filtered, scroll-animated layer at low resolution, so the rim stayed visible. `.land-glow` now uses eased multi-stop gradients (`color-mix` from 100% down to 0% at the ellipse edge) with no filter. The two ellipses are larger and overlap (centres 40%/38% and 62%/64%), and each stays inside its box so nothing is clipped.
+**Changed:** `app/globals.css`.
+**Why:** User report with a Chrome screenshot.
+**Verified:** `next build` passes. The glow renders as one soft light with no edge in the built-in Chromium pane, in dark mode at 1280×800. The built-in pane never showed the bug, so the fix still needs checking in desktop Chrome (the Vercel preview on PR #17).
+**Follow-ups:** none.
+
 ## 2026-11-29 — Landing page: split time-back section, "5 minutes", larger room captions
 **By:** Claude (agent)
 **Summary:** The user picked layout B from the time-back layout options. On large screens the heading ("Catch up in 5 minutes. / Then go live your life.", now with the numeral) sits in the wider left column. The paragraph sits on the right, bottom-aligned with the heading's last line, behind a hairline. It stacks on smaller screens. The "Other apps" / "Mazi" captions under the two rooms are now Fraunces at about 1.6–1.85rem, up from 15px Inter.
