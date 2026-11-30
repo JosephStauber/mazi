@@ -156,7 +156,7 @@ export function CommentList({
               placeholder="Add a comment"
               rows={1}
               maxLength={1000}
-              className="block min-h-8 w-full resize-none bg-transparent py-1 text-[15px] leading-relaxed text-foreground placeholder:text-subtle focus:outline-none"
+              className="block min-h-8 w-full resize-none bg-transparent py-1 text-base leading-relaxed text-foreground placeholder:text-subtle sm:text-[15px] focus:outline-none"
             />
           </div>
           <Button type="submit" size="sm" loading={loading} disabled={!value.trim()}>
@@ -303,7 +303,7 @@ function CommentThread({
                 rows={1}
                 maxLength={1000}
                 autoFocus
-                className="block min-h-8 w-full resize-none bg-transparent py-1 text-sm leading-relaxed text-foreground placeholder:text-subtle focus:outline-none"
+                className="block min-h-8 w-full resize-none bg-transparent py-1 text-base leading-relaxed text-foreground placeholder:text-subtle sm:text-sm focus:outline-none"
               />
               </div>
               <Button

@@ -35,7 +35,6 @@ Priority buckets: **Now** (do next) · **Next** (soon) · **Later** (someday) ·
 - [ ] **Invite link expiry picker.** Links now expire after 7 days and moderators can turn all links off (2026-11-28). Optional: let creators choose the expiry and see/revoke individual links.
 - [ ] **Code-review follow-ups (2026-11-28).** Most were fixed in commit `13ff14b` (2026-11-29): reserved accounts in mentions/search, composer/avatar image types, reply-notification visibility, async errors leaving spinners, auth forms on `onSubmit`, iOS 16px fields + `viewportFit`. Still open:
   - Profile Media tab now pages by loading more of the profile's posts until it finds photos. It still has no dedicated media query, so a profile with few photos among many posts loads a lot. Give it its own paginated query.
-  - Light-theme focus ring is about 2.2:1 against the page; aim for 3:1.
   - Invite-only communities still appear in discover/search/bySlug (existence, name, member count). Decide whether that's wanted.
 - [ ] **Block / mute users.** Needs a `blocks` table, filtering in feeds/search/notifications (in the Convex queries), and UI. Privacy-relevant — design carefully.
 - [ ] **Content reporting flow (DSA notice-and-action).** Report UI on posts/comments, a `reports` table, a reviewer queue in the admin panel (actions write to `adminActions`; suspension already exists).
