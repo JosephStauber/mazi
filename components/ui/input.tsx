@@ -13,7 +13,7 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 
 /** Shared field chrome for inputs, textareas and selects. */
 export const fieldClassName = cn(
-  "w-full rounded-[var(--radius-md)] border border-border-strong bg-surface text-[15px] text-foreground shadow-xs",
+  "w-full rounded-[var(--radius-md)] border border-border-strong bg-surface text-base sm:text-[15px] text-foreground shadow-xs",
   "placeholder:text-subtle transition-[border-color,box-shadow] duration-150",
   "hover:border-subtle/60",
   "focus-visible:outline-none focus-visible:border-foreground/50 focus-visible:ring-[3px] focus-visible:ring-foreground/8",

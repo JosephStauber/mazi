@@ -90,7 +90,13 @@ export default function SignupPage() {
       <div className="space-y-4">
         <SocialButtons callbackURL={next} onError={setError} />
 
-        <form action={handleSubmit} className="space-y-4">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleSubmit(new FormData(e.currentTarget));
+          }}
+          className="space-y-4"
+        >
           <Input
             id="username"
             name="username"

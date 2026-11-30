@@ -91,29 +91,41 @@ export function ProfileTabs({
             )}
           </>
         )
-      ) : media.length === 0 ? (
-        <EmptyState
-          icon={<ImageIcon />}
-          title="No media yet"
-          description="Posts with photos will appear here."
-        />
       ) : (
-        <div className="grid grid-cols-3 gap-1 pt-4">
-          {media.map((post) => (
-            <Link
-              key={post.id}
-              href={`/post/${post.id}`}
-              className="group relative aspect-square overflow-hidden rounded-[6px] bg-muted outline outline-1 -outline-offset-1 outline-foreground/[0.06]"
+        <>
+          {media.length === 0 && done ? (
+            <EmptyState
+              icon={<ImageIcon />}
+              title="No media yet"
+              description="Posts with photos will appear here."
+            />
+          ) : (
+            <div className="grid grid-cols-3 gap-1 pt-4">
+              {media.map((post) => (
+                <Link
+                  key={post.id}
+                  href={`/post/${post.id}`}
+                  className="group relative aspect-square overflow-hidden rounded-[6px] bg-muted outline outline-1 -outline-offset-1 outline-foreground/[0.06]"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={post.image_url ?? ""}
+                    alt=""
+                    className="h-full w-full object-cover transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.03] group-hover:opacity-90"
+                  />
+                </Link>
+              ))}
+            </div>
+          )}
+          {!done && (
+            <div
+              ref={sentinelRef}
+              className="flex items-center justify-center py-8 text-subtle"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={post.image_url ?? ""}
-                alt=""
-                className="h-full w-full object-cover transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.03] group-hover:opacity-90"
-              />
-            </Link>
-          ))}
-        </div>
+              {loading && <Spinner />}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/nav/page-header";
 import { useToast } from "@/components/ui/toast";
 import { errorMessage } from "@/lib/utils/errors";
 import { uploadImage } from "@/lib/utils/upload";
-import { AVATAR_MAX_BYTES } from "@/lib/validators/post";
+import { AVATAR_MAX_BYTES, IMAGE_ACCEPT, IMAGE_MIME_TYPES } from "@/lib/validators/post";
 
 /**
  * Edit-profile form. Used by full accounts (/settings/profile) and reserved
@@ -48,6 +48,10 @@ export function ProfileSettingsForm() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    if (!IMAGE_MIME_TYPES.includes(file.type)) {
+      toast("Use a JPEG, PNG, WebP or GIF image", "error");
+      return;
+    }
     if (file.size > AVATAR_MAX_BYTES) {
       toast("File must be under 2MB", "error");
       return;
@@ -93,7 +97,7 @@ export function ProfileSettingsForm() {
                 {uploading ? "Uploading…" : "Change photo"}
                 <input
                   type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  accept={IMAGE_ACCEPT}
                   className="sr-only"
                   disabled={uploading}
                   onChange={handleAvatarUpload}

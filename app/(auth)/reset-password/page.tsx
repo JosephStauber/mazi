@@ -66,7 +66,13 @@ function ResetPasswordForm() {
   }
 
   return (
-    <form action={handleSubmit} className="space-y-4">
+    <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleSubmit(new FormData(e.currentTarget));
+          }}
+          className="space-y-4"
+        >
       <Input
         id="password"
         name="password"

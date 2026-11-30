@@ -15,7 +15,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils/cn";
 import { errorMessage } from "@/lib/utils/errors";
 import { uploadImage } from "@/lib/utils/upload";
-import { POST_IMAGE_MAX_BYTES } from "@/lib/validators/post";
+import { IMAGE_ACCEPT, IMAGE_MIME_TYPES, POST_IMAGE_MAX_BYTES } from "@/lib/validators/post";
 
 const MAX = 2000;
 
@@ -74,15 +74,15 @@ export function PostComposer({
       setPreviewUrl(null);
       return;
     }
-    if (!file.type.startsWith("image/")) {
-      toast("Please choose an image file", "error");
+    if (!IMAGE_MIME_TYPES.includes(file.type)) {
+      toast("Use a JPEG, PNG, WebP or GIF image", "error");
       // Don't leave the rejected file in the input (it would still be submitted
       // and would fail server-side); clear it and the now-revoked preview.
       removeImage();
       return;
     }
     if (file.size > POST_IMAGE_MAX_BYTES) {
-      toast("Image must be under 5MB", "error");
+      toast(`Image must be under ${POST_IMAGE_MAX_BYTES / 1024 / 1024}MB`, "error");
       removeImage();
       return;
     }
@@ -242,7 +242,7 @@ export function PostComposer({
               ref={imageInputRef}
               type="file"
               name="image"
-              accept="image/*"
+              accept={IMAGE_ACCEPT}
               className="sr-only"
               onChange={onImageChange}
             />

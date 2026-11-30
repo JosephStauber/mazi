@@ -89,6 +89,9 @@ export const create = mutation({
     for (const recipient of [post.authorId, parentAuthor]) {
       if (!recipient || recipient === viewer._id || notified.includes(recipient)) continue;
       notified.push(recipient);
+      // Don't notify someone who can no longer see the post (left the community).
+      const recipientProfile = await ctx.db.get(recipient);
+      if (!recipientProfile || !(await canViewPost(ctx, recipientProfile, post))) continue;
       await notify(ctx, {
         userId: recipient,
         actorId: viewer._id,
