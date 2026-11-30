@@ -17,6 +17,13 @@ The running memory of the project. **Every meaningful change gets an entry**, ne
 
 ## Entries
 
+## 2026-11-30 — Last code-review leftovers: comment boxes on iPhone
+**By:** Claude (agent)
+**Summary:** The comment and reply boxes (`components/comment/comment-list.tsx`) set their own 15px/14px text, so iOS Safari still zoomed in on focus after `fieldClassName` moved to 16px in `13ff14b`. They now use `text-base` on phones and keep 15px/14px from `sm` up. All other fields use `fieldClassName`. Also removed the stale "focus ring 2.2:1" TODO line: `--ring` has been `rgb(31 27 22 / 0.6)` (about 4:1) on main since the review fixes.
+**Changed:** `components/comment/comment-list.tsx`, `docs/TODO.md`.
+**Why:** Finishing the 2026-11-28 review follow-ups.
+**Follow-ups:** Only the invite-only discover/search visibility decision and the dedicated Media query remain from the review.
+
 ## 2026-11-29 — Landing glow: no oval edges in Chrome
 **By:** Claude (agent)
 **Summary:** In Chrome, the warm glow behind the landing preview (and the closing CTA) showed two obvious ovals. Each radial gradient faded linearly to transparent at 70% and relied on `filter: blur(8px)` to hide the edge. Chrome rasterises a filtered, scroll-animated layer at low resolution, so the rim stayed visible. `.land-glow` now uses eased multi-stop gradients with no filter. The alpha stops sit on new RGB channel tokens (`--glow-1-rgb` / `--glow-2-rgb`, e.g. `rgb(var(--glow-1-rgb) / 0.44)`), not `color-mix()`. Tailwind emits a stripped fallback for `color-mix()` (solid colour to the edge, i.e. a hard oval) for older browsers, and plain RGB with alpha needs no fallback. The glow is also slightly stronger than the first fix (mid stops 0.95 / 0.84 / 0.66 / 0.44 / 0.22 / 0.08). The two ellipses are larger and overlap (centres 40%/38% and 62%/64%), and each stays inside its box so nothing is clipped.
